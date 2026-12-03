@@ -15,10 +15,14 @@ npm run test:e2e
 VITE_HEFU_BASE_URL=https://hefu.hk \
 VITE_OAUTH_CLIENT_ID=<public-client-id> \
 VITE_OAUTH_REDIRECT_URI=https://hefu.hk/api-doctor/ \
+VITE_GA4_MEASUREMENT_ID=G-R1Y9502J15 \
+VITE_GOOGLE_ADS_ID=AW-18583959261 \
+VITE_MEASUREMENT_LINKER_DOMAINS=hefu.hk,www.hefu.hk,blog.hefu.hk,drama.hefu.hk,hefucloud.com,www.hefucloud.com,blog.hefucloud.com \
+VITE_MEASUREMENT_COOKIE_DOMAIN=hefu.hk \
 npm run build
 ```
 
-`VITE_OAUTH_CLIENT_ID` is public by design. Never put a client secret in any Vite variable.
+`VITE_OAUTH_CLIENT_ID` and the Google measurement IDs are public by design. Never put a client secret in any Vite variable. Omit all measurement variables for self-hosted or no-measurement builds. The official HK route CSP must permit `https://www.googletagmanager.com` in `script-src` and `script-src-elem`; do not add GTM.
 
 ## Publish
 
@@ -58,4 +62,6 @@ List the symlink and releases in the static volume. Point `api-doctor` back to t
 - Each live click produces exactly one selected-protocol request.
 - Exported JSON has no token, key, URL, prompt, response or supplier data.
 - OAuth tokens never enter web storage; leaving or reloading clears them, and revocation in the main console blocks subsequent calls.
+- Before consent, no Google script or collection request occurs. Consent loads one Google tag; DNT/GPC and revocation prevent further collection.
+- Measurement events and page URLs contain no credentials, OAuth callback values, model IDs, prompts, outputs or endpoint URLs.
 - Mobile and desktop have no horizontal overflow.

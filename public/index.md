@@ -29,6 +29,8 @@ A successful check verifies only that one request returned a valid, non-empty re
 
 工具、免费预检和配置生成不收取软件费用。真实检查必须经用户明确确认，每次只发送一个非流式最小请求，输出上限为 32 tokens，服务商可能收取模型费用。提示词、响应、凭据和端点 URL 不会写入导出报告。
 
+自托管构建默认不含统计脚本。HK 官方实例仅在用户明确允许后加载 GA4/Ads，遵循 DNT/GPC，关闭广告个性化；令牌、Key、提示词、响应、模型 ID 和完整 OAuth 回调 URL 不进入统计。
+
 一次通过只代表该请求的响应结构有效，不代表模型质量、流式、工具调用、多模态或生产负载均已通过验证。
 
 ## Resources
@@ -42,4 +44,4 @@ A successful check verifies only that one request returned a valid, non-empty re
 - [Validation record](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/VALIDATION.md)
 - [Apache-2.0 license](https://github.com/hefu-hk/hefu-api-doctor/blob/main/LICENSE)
 
-Last updated: 2026-11-27.
+Last updated: 2026-12-03.

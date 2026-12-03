@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { doctorConfig, oauthConfigured } from "./config";
+import { doctorConfig, measurementConfig, oauthConfigured } from "./config";
 import { effectiveClientProtocol, generateClientConfig } from "./lib/configGenerator";
 import type { ClientTarget } from "./lib/configGenerator";
 import { fetchCustomModelIds } from "./lib/customModels";
@@ -7,6 +7,8 @@ import { isLoopbackBaseUrl, runDiagnostic, sanitizeDiagnosticText, validateDiagn
 import { initialLanguage, translate } from "./lib/i18n";
 import type { TranslationKey } from "./lib/i18n";
 import { hefuLink, sourceLinks } from "./lib/links";
+import { applyMeasurementConsent, measurementConfigured, measurementOptOut, readMeasurementConsent, saveMeasurementConsent, trackMeasurementEvent } from "./lib/measurement";
+import type { MeasurementConsent } from "./lib/measurement";
 import { diagnosticModels, estimateTestCost, modelLabel, modelProtocols, supportsProtocol } from "./lib/models";
 import { beginOAuth, clearOAuthSession, completeOAuth, fetchAuthorized, validOAuthSession } from "./lib/oauth";
 import { createSafeReport, reportFilename } from "./lib/report";
@@ -51,6 +53,9 @@ export default function App() {
   const [customApiKey, setCustomApiKey] = useState("");
   const [protocol, setProtocol] = useState<Protocol>("chat");
   const [consent, setConsent] = useState(false);
+  const measurementAvailable = measurementConfigured(measurementConfig) && !measurementOptOut();
+  const [measurementChoice, setMeasurementChoice] = useState<MeasurementConsent | null>(() => readMeasurementConsent());
+  const [measurementOpen, setMeasurementOpen] = useState(() => measurementAvailable && !readMeasurementConsent());
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
   const [noticeTone, setNoticeTone] = useState<NoticeTone>("info");
@@ -106,6 +111,10 @@ export default function App() {
       document.querySelector(selector)?.setAttribute("content", content);
     }
   }, [language]);
+
+  useEffect(() => {
+    applyMeasurementConsent(measurementChoice, measurementConfig);
+  }, [measurementChoice]);
 
   useEffect(() => {
     if (oauthStarted.current) return;
@@ -187,6 +196,7 @@ export default function App() {
     setNotice(t("oauthPending"));
     setNoticeTone("info");
     try {
+      trackMeasurementEvent({ name: "oauth_started" });
       await beginOAuth();
     } catch (error) {
       setNotice(error instanceof Error ? sanitizeDiagnosticText(error.message) : t("authCallbackError"));
@@ -283,7 +293,9 @@ export default function App() {
         }
         accessToken = valid.access_token;
       }
-      setResult(await runDiagnostic(currentInput(accessToken)));
+      const diagnostic = await runDiagnostic(currentInput(accessToken));
+      setResult(diagnostic);
+      trackMeasurementEvent({ name: "diagnostic_completed", connection, protocol, status: diagnostic.status });
       setConsent(false);
     } catch (error) {
       setNotice(error instanceof Error ? sanitizeDiagnosticText(error.message) : t("unexpectedError"));
@@ -309,12 +321,21 @@ export default function App() {
         if (!success) throw new Error("copy failed");
       }
       setCopied(target);
+      if (target === "config") {
+        trackMeasurementEvent({ name: "configuration_copied", client, connection: configConnection, protocol: effectiveConfigProtocol });
+      }
       setNotice("");
       window.setTimeout(() => setCopied(null), 1500);
     } catch {
       setNotice(t("copyFailed"));
       setNoticeTone("error");
     }
+  };
+
+  const chooseMeasurement = (choice: MeasurementConsent) => {
+    saveMeasurementConsent(choice);
+    setMeasurementChoice(choice);
+    setMeasurementOpen(false);
   };
 
   const downloadReport = () => {
@@ -544,11 +565,26 @@ export default function App() {
             <details><summary>{t("faqPrivacyQuestion")}</summary><p>{t("faqPrivacyAnswer")}</p></details>
             <details><summary>{t("faqCostQuestion")}</summary><p>{t("faqCostAnswer")}</p></details>
             <details><summary>{t("faqSupportQuestion")}</summary><p>{t("faqSupportAnswer")}</p></details>
+            <details><summary>{t("faqMeasurementQuestion")}</summary><p>{t("faqMeasurementAnswer")}</p></details>
           </div>
         </section>
       </main>
 
-      <footer><span>© {new Date().getFullYear()} {t("brand")}. {t("footer")}</span><span className="footer-links"><a href={sourceLinks.github}>GitHub</a><a href={sourceLinks.gitee}>Gitee</a><span>{doctorConfig.toolVersion}</span></span></footer>
+      <footer><span>© {new Date().getFullYear()} {t("brand")}. {t("footer")}</span><span className="footer-links"><a href={sourceLinks.github}>GitHub</a><a href={sourceLinks.gitee}>Gitee</a>{measurementAvailable && <button className="footer-button" onClick={() => setMeasurementOpen(true)}>{t("measurementSettings")}</button>}<span>{doctorConfig.toolVersion}</span></span></footer>
+      {measurementAvailable && measurementOpen && (
+        <aside className="measurement-dialog" role="dialog" aria-labelledby="measurement-title">
+          <div className="measurement-heading">
+            <div><h2 id="measurement-title">{t("measurementTitle")}</h2>{measurementChoice && <span className="measurement-status">{t(measurementChoice === "accepted" ? "measurementOn" : "measurementOff")}</span>}</div>
+            {measurementChoice && <button className="measurement-close" aria-label={t("measurementClose")} onClick={() => setMeasurementOpen(false)}>×</button>}
+          </div>
+          <p>{t("measurementBody")}</p>
+          <div className="measurement-actions">
+            <div className="button-row"><button className="button secondary" onClick={() => chooseMeasurement("declined")}>{t("measurementDecline")}</button><button className="button primary" onClick={() => chooseMeasurement("accepted")}>{t("measurementAccept")}</button></div>
+            <a href="https://business.safety.google/privacy/ads/" target="_blank" rel="noreferrer">{t("measurementGooglePolicy")}</a>
+          </div>
+          {measurementChoice && <p className="measurement-hint">{t("measurementManageHint")}</p>}
+        </aside>
+      )}
     </div>
   );
 }

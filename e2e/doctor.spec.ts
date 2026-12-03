@@ -34,6 +34,15 @@ test("generates configuration without login and supports Chinese and mobile", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("keeps self-hosted builds free of measurement scripts and consent storage", async ({ page }) => {
+  await page.goto("./?code=private-callback&state=private-state");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator('script[src*="googletagmanager.com"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Privacy & measurement" })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("hefu-api-doctor.measurement-consent.v1"))).toBeNull();
+});
+
 test("keeps the workspace compact on desktop and mobile", async ({ page }) => {
   await page.goto("./");
   const titleSize = () => page.locator("h1").evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
@@ -63,7 +72,7 @@ test("publishes answer-ready content and discovery metadata", async ({ page }) =
   const faq = JSON.parse(await page.locator("#faq-schema").textContent());
   expect(software["@type"]).toBe("SoftwareApplication");
   expect(software.isAccessibleForFree).toBe(true);
-  expect(faq.mainEntity).toHaveLength(4);
+  expect(faq.mainEntity).toHaveLength(5);
 
   const firstQuestion = page.locator(".faq-list details").first();
   await firstQuestion.locator("summary").click();

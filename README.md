@@ -75,7 +75,8 @@ A request can exhaust the fixed 32-token test budget before producing a visible 
 - Custom API keys remain in React page memory and are not included in reports.
 - Requests use `credentials: "omit"` and reject redirects.
 - Reports use an explicit field allowlist and generated safe guidance rather than raw provider error text.
-- There are no analytics scripts, hidden batch runs or automatic model retries.
+- There are no hidden batch runs or automatic model retries.
+- Analytics and advertising scripts are absent by default. Official HK builds can enable Google Analytics and Google Ads only after explicit consent; DNT/GPC always blocks them and ad personalization stays off.
 
 Leaving or reloading the page clears session credentials. Disconnecting clears the current page's OAuth data. Revoking the application's access entirely is done in HeFu Console → Authorized apps.
 
@@ -116,6 +117,8 @@ VITE_HEFU_BASE_URL=https://hefu.hk
 VITE_OAUTH_CLIENT_ID=oc_your_public_client_id
 VITE_OAUTH_REDIRECT_URI=https://hefu.hk/api-doctor/
 ```
+
+Optional measurement is empty by default. Official deployments can set `VITE_GA4_MEASUREMENT_ID`, `VITE_GOOGLE_ADS_ID`, a comma-separated `VITE_MEASUREMENT_LINKER_DOMAINS`, and `VITE_MEASUREMENT_COOKIE_DOMAIN`. All are public identifiers or hostnames, never secrets. Consent is the only value stored in `localStorage`; events are limited to OAuth start, diagnostic outcome and configuration copy with allowlisted technical fields. Page URLs retain only campaign/click attribution parameters, never OAuth codes or state.
 
 The OAuth application must be a `public` client, allow `ext_api` and `ext_models:read`, and register the exact callback URL. Never place API keys or client secrets in Vite environment variables: all `VITE_*` values are public build output.
 

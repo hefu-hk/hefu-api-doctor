@@ -1,5 +1,15 @@
 # Validation record
 
+## 2026-12-03 version 0.4.0 opt-in measurement
+
+- Added optional GA4/Ads configuration with no IDs or measurement UI in default self-hosted builds. Official measurement requires affirmative consent, honors DNT/GPC, supports revocation and keeps ad personalization and Google signals disabled.
+- Added an attribution-parameter allowlist for page URLs, standard non-array `gtag` argument objects, one shared Google tag and three event types with fixed non-sensitive fields.
+- Unit tests: **52 passed** across eight test files. Development-server Chromium E2E: **20 passed**. Production-preview Chromium E2E: **20 passed** for each of the default and measurement builds.
+- Browser coverage verifies zero Google loading before consent or under DNT/GPC, consent persistence and revocation, no duplicate scripts, OAuth callback stripping, Chinese controls, existing diagnostics and self-hosted zero-measurement behavior.
+- Desktop **1440 px**, mobile **320/375 px**, English and Chinese visual/layout checks passed with no horizontal overflow or browser page errors. The compact non-modal consent panel was visually reviewed.
+- `npm audit` against the official npm registry: **0 vulnerabilities**. `git diff --check` and sensitive-information scans passed.
+- All external requests in automated tests were mocked. **No real OAuth, model request or model cost was incurred** for this release candidate. Production CSP and actual collection acceptance are recorded separately after deployment.
+
 ## 2026-11-24 initial release
 
 - Unit tests: **24 passed** across PKCE, input validation, three protocol response contracts, error guidance, Chinese localization, configuration generation, model pricing estimate and safe report schema.

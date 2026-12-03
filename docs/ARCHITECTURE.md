@@ -6,7 +6,7 @@
 - Crawlable static Codex and n8n guides in English and Simplified Chinese, with canonical and hreflang metadata.
 - Main HeFu OAuth authorization server and public ext API, unchanged.
 - Independent versioned static release directory in the existing frontend volume.
-- No API Doctor server, database, analytics, service worker or persistent credential store.
+- No API Doctor server, database, service worker or persistent credential store. Measurement is absent by default and opt-in only in explicitly configured official builds.
 
 ## OAuth flow
 
@@ -43,7 +43,9 @@ The main platform may perform its documented routing and failover inside its own
 
 ## Trust boundaries
 
-- The hosted API Doctor page has a restrictive self-only script CSP and no third-party analytics.
+- The hosted API Doctor page has a restrictive script CSP. Official measurement builds allow only the Google tag script host in addition to self; no GTM container is used.
+- GA4/Ads load only after explicit consent. DNT/GPC prevents loading regardless of the saved choice, revocation denies subsequent collection and clears known first-party measurement cookies, and ad personalization and Google signals remain disabled.
+- Measurement URLs use an attribution-parameter allowlist. OAuth codes/state, credentials, prompts, outputs, model IDs, endpoint URLs and error details are never event fields.
 - OAuth pages on the main site are a separate trust boundary; only the PKCE transaction is shared through browser session storage.
 - Custom endpoint requests originate in the user's browser. Public endpoints require HTTPS; HTTP is allowed only for literal loopback development hosts. Public custom endpoints require a key; localhost checks may omit it.
 - Custom endpoints must permit CORS. The app never routes custom keys through HeFu infrastructure.

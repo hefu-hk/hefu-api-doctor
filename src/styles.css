@@ -156,6 +156,16 @@ pre { margin: 0; padding: 16px; overflow: auto; max-height: 480px; color: #d6ebe
 footer { border-top: 1px solid var(--line); padding: 18px max(20px, calc((100% - 1180px)/2)); display: flex; justify-content: space-between; gap: 18px; color: var(--muted); font-size: 11px; }
 .footer-links { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .footer-links a { text-decoration: underline; text-underline-offset: 3px; }
+.footer-button { border: 0; background: transparent; color: inherit; padding: 0; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.measurement-dialog { position: fixed; z-index: 30; bottom: 18px; left: 50%; transform: translateX(-50%); width: min(720px, calc(100% - 32px)); padding: 16px 18px; border: 1px solid #bdcece; border-radius: 12px; background: #fff; box-shadow: 0 14px 40px rgba(18,48,55,.16); color: var(--ink); }
+.measurement-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.measurement-heading h2 { margin: 0; font-size: 15px; line-height: 1.4; }
+.measurement-status { display: block; margin-top: 3px; color: var(--teal-dark); font-size: 11px; }
+.measurement-close { width: 32px; height: 32px; flex: 0 0 auto; border: 0; border-radius: 6px; background: #f1f5f5; color: #49616a; font-size: 20px; line-height: 1; }
+.measurement-dialog > p { margin: 8px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.measurement-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.measurement-actions > a { color: var(--muted); font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.measurement-dialog > p.measurement-hint { margin: 10px 0 0; font-size: 11px; }
 
 @media (max-width: 900px) {
   .diagnostic-layout, .config-layout { grid-template-columns: 1fr; }
@@ -195,6 +205,10 @@ footer { border-top: 1px solid var(--line); padding: 18px max(20px, calc((100% -
   .privacy-section { margin: 26px 0 20px; }
   .faq-list { gap: 0; }
   footer { flex-direction: column; padding: 16px 12px; gap: 8px; }
+  .measurement-dialog { bottom: 10px; width: calc(100% - 24px); padding: 14px; border-radius: 10px; }
+  .measurement-actions { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .measurement-actions .button-row { width: 100%; }
+  .measurement-actions .button { flex: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

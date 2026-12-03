@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-03
+
+- Add optional GA4 and Google Ads measurement for explicitly configured official builds; self-hosted builds remain measurement-free by default.
+- Require affirmative consent before loading one shared Google tag, honor DNT/GPC, keep ad personalization and Google signals off, and provide footer controls to review or revoke consent.
+- Allowlist campaign attribution parameters so OAuth callback codes, state, tokens and arbitrary query values never enter measurement page URLs.
+- Add privacy-safe OAuth-start, diagnostic-outcome and configuration-copy events without model IDs, endpoint URLs, credentials, prompts, outputs, errors or cost data.
+- Add bilingual privacy disclosures, visible FAQ/schema content and unit/browser coverage for consent, revocation, cookies, script deduplication and mobile layout.
+
 ## 0.3.0 — 2026-11-27
 
 - Add no-request Codex CLI and n8n troubleshooting for 404, authentication, rate-limit and client-only failures in English and Simplified Chinese.
