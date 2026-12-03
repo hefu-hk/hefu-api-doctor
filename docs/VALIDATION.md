@@ -8,7 +8,10 @@
 - Browser coverage verifies zero Google loading before consent or under DNT/GPC, consent persistence and revocation, no duplicate scripts, OAuth callback stripping, Chinese controls, existing diagnostics and self-hosted zero-measurement behavior.
 - Desktop **1440 px**, mobile **320/375 px**, English and Chinese visual/layout checks passed with no horizontal overflow or browser page errors. The compact non-modal consent panel was visually reviewed.
 - `npm audit` against the official npm registry: **0 vulnerabilities**. `git diff --check` and sensitive-information scans passed.
-- All external requests in automated tests were mocked. **No real OAuth, model request or model cost was incurred** for this release candidate. Production CSP and actual collection acceptance are recorded separately after deployment.
+- All external requests in automated tests were mocked. **No real OAuth, model request or model cost was incurred** for this release.
+- HK static release `20261203T065118` passed production acceptance. The main site's route-scoped CSP change was `584361e8`; homepage, four guides, sitemap, Markdown, LLM index and social image returned 200, with healthy backend and zero in-flight model requests.
+- Clean Chromium observed zero Google requests/cookies before consent; actual GA4 `page_view` and `user_engagement` collection with `_ga` cookies after consent; actual Ads `/ccm/collect`; both GA4 and Ads configurations with seven linker domains and ad personalization disabled. Revocation changed consent to denied, removed known measurement cookies and produced no further collections. A separate DNT context with saved acceptance loaded no scripts and made no Google requests.
+- Chinese 375 px production Mock diagnostics passed with exactly one intercepted custom-endpoint request, no horizontal overflow and no page errors. No OAuth, main-site ext API or real provider request was made during production acceptance.
 
 ## 2026-11-24 initial release
 
