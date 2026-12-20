@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 — 2026-12-20
+
+- Document the HeFu platform's production acceptance results (2026-12-20) in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): HK two rounds 15/15 and CN (`glm-5.3`) 15/15 across model discovery, OpenAI Chat Completions (including the `max_completion_tokens` alias), OpenAI Responses (including `instructions`), Anthropic Messages, OAuth PKCE S256 and the ext API, with a protocol-level client coverage table and explicit boundaries against claiming per-client GUI or advanced-feature compatibility.
+- Surface the verified compatibility scope and boundaries in the README and the Markdown product overview (`index.md`), in English and Simplified Chinese.
+
 ## 0.4.1 — 2026-12-20
 
 - Reposition README and the Markdown product overview for the target audience: multi-model developers, agent and coding-tool users, and small AI SaaS or tool teams standardizing on one base URL, one API key and one balance; state explicitly who the tool is not for and avoid price-first framing.

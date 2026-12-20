@@ -25,6 +25,10 @@ OAuth tokens and custom API keys stay in page memory. Reports contain only allow
 
 A successful check verifies only that one request returned a valid, non-empty response structure. It does not benchmark model quality, prove streaming or tool-calling support, validate multimodal behavior or replace production workload testing.
 
+## Verified compatibility
+
+Protocol-level production tests on the HeFu platform (2026-12-20): model discovery, OpenAI Chat/Responses and Anthropic Messages non-streaming, SSE streaming and tool-call loops, OAuth PKCE and the ext API passed 15/15 on HK (two rounds) and 15/15 on CN. Covered clients include Codex CLI, Claude Code, Cline, Roo Code, Continue, OpenHands, Goose, LibreChat, LangChain, LlamaIndex, n8n and other OpenAI-compatible tools; the full list with boundaries is in the [client integration examples](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/INTEGRATIONS.md). This does not mean every client version, GUI flow or advanced feature has been verified.
+
 ## 中文概述
 
 合富宝 API Doctor 是免费开源的 AI API 兼容性诊断与客户端配置工具，帮助开发者在接入前验证模型 ID 和协议响应结构。支持合富宝 OAuth、OpenAI 兼容端点、本地 Ollama，以及 Codex CLI、n8n、Claude Code、Cline、cURL、Python 和 Node.js 配置生成。另提供 Codex 和 n8n 的免请求故障排查清单与双语专题指南。
@@ -34,6 +38,8 @@ A successful check verifies only that one request returned a valid, non-empty re
 自托管构建默认不含统计脚本。HK 官方实例仅在用户明确允许后加载 GA4/Ads，遵循 DNT/GPC，关闭广告个性化；令牌、Key、提示词、响应、模型 ID 和完整 OAuth 回调 URL 不进入统计。
 
 一次通过只代表该请求的响应结构有效，不代表模型质量、流式、工具调用、多模态或生产负载均已通过验证。
+
+协议级生产实测（2026-12-20，主站验收）：模型目录、OpenAI Chat/Responses 与 Anthropic Messages 非流式、SSE 流式与工具调用闭环、OAuth PKCE 与 ext API 在 HK 两轮 15/15、CN 15/15 通过；覆盖 Codex CLI、Claude Code、Cline、Roo Code、Continue、OpenHands、Goose、LibreChat、LangChain、LlamaIndex、n8n 等客户端，明细与边界见仓库接入示例。不代表每个客户端版本、图形界面流程与高级功能均已验证。
 
 ## Resources
 

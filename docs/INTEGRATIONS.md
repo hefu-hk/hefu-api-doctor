@@ -9,7 +9,43 @@ Minimal, runnable request shapes for the protocols API Doctor checks. Use them t
 - OAuth user-pays alternative: API Doctor authorizes with `ext_api` + `ext_models:read` and calls `https://hefu.hk/api/v1/ext/{chat/completions,responses,messages}` with the user's token, so the tool never touches a raw API key.
 - Exact model IDs come from `GET /v1/models` on your key, or from the model directory in the [HeFu API docs](https://hefu.hk/docs).
 
+## Production-verified compatibility (2026-12-20)
+
+The HeFu platform ran a real acceptance suite against production with temporary credentials that were disabled and deleted afterwards. Results: HK two rounds 15/15, CN (`glm-5.3`) 15/15.
+
+Verified scenarios:
+
+- Model discovery: `GET /v1/models` returns the real catalog.
+- OpenAI Chat Completions: non-streaming, `max_completion_tokens` alias, SSE streaming, tool calling with tool-result round trip.
+- OpenAI Responses: non-streaming with `instructions`, SSE streaming with `response.completed`, function_call with function_call_output round trip.
+- Anthropic Messages: non-streaming, SSE streaming with `message_stop`, tool_use with tool_result round trip.
+- OAuth public client: PKCE S256 authorization, one-time code exchange for access/refresh tokens.
+- OAuth ext: `/ext/models`, Chat, Responses and Anthropic with a user token.
+
+Protocol-level client coverage, per the platform's published compatibility list:
+
+| Client / framework | Coverage |
+|---|---|
+| Codex | Responses non-streaming, streaming, tool loop |
+| Claude Code | Anthropic Messages non-streaming, streaming, tool loop |
+| Cline / Roo Code / OpenCode / OpenClaw | OpenAI Chat, model list, streaming, tool calling |
+| ZCode / DeepSeek Harness | custom OpenAI/Anthropic provider; reuses Chat, Responses, Anthropic results |
+| GitHub Copilot | OpenAI-compatible HTTP endpoint (official public preview); reuses Chat and tool calling |
+| Cursor / Continue / Aider | OpenAI Chat with corresponding model capabilities |
+| OpenHands / Goose | OpenAI Chat, streaming, tool calling |
+| Cherry Studio / Chatbox / NextChat / LobeChat | OpenAI Chat GUI configuration and model list |
+| Open WebUI / LibreChat / Dify | OpenAI-compatible connection, model list, Chat |
+| Jan / Msty Studio / AnythingLLM | OpenAI-compatible connection and Chat; AnythingLLM base URL ends at `/v1` |
+| TypingMind | full `/v1/chat/completions` endpoint URL; reuses Chat result |
+| Obsidian Copilot / SillyTavern | custom OpenAI-compatible provider and Chat |
+| LangChain (`ChatOpenAI`) / LlamaIndex (`OpenAI`) | official OpenAI-compatible wrappers for Chat |
+| CrewAI / Microsoft AutoGen / n8n | OpenAI Chat and tool calling; workflow nodes reuse the model list |
+
+Boundary: this is a protocol-level production test, not a per-client GUI click-through of every version and advanced feature. Vision, audio, video, tool and reasoning capabilities still depend on the live model catalog and each client's own capabilities.
+
 ## OpenAI Chat Completions
+
+`max_completion_tokens` is accepted as the output-token cap alias (verified 2026-12-20).
 
 ```bash
 export HEFU_API_KEY="your-api-key"
@@ -44,6 +80,8 @@ console.log(response);
 ```
 
 ## OpenAI Responses (Codex-style providers)
+
+The `instructions` field is accepted (verified 2026-12-20).
 
 ```bash
 curl "https://hefu.hk/v1/responses" \

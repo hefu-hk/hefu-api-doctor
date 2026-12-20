@@ -62,6 +62,8 @@ Custom endpoints must permit browser CORS. Public endpoints require HTTPS; HTTP 
 
 Generated configurations cover Codex CLI, Claude Code, Cline, n8n, cURL, Python and Node.js. Any OpenAI-compatible client — Cherry Studio, Chatbox, NextChat, LobeChat, Open WebUI, Continue, Roo Code and similar tools — can be pointed at the same verified settings: provider base URL, one API key and the exact model ID. Anything beyond a minimal non-streaming text request — streaming, tool calling, structured output, multimodal — depends on the specific model and client and must be validated in your own integration. API Doctor exists to catch endpoint and model-ID mistakes before you burn quota in a client. Minimal runnable request shapes for each protocol live in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md); platform capabilities for SaaS teams (OAuth/ext, subaccounts, end-user keys) live in the [HeFu API docs](https://hefu.hk/docs).
 
+Production-tested scope (2026-12-20): the HeFu platform's acceptance suite passed 15/15 on HK (two rounds) and 15/15 on CN (`glm-5.3`) for model discovery, OpenAI Chat/Responses and Anthropic Messages streaming and tool-call loops, OAuth PKCE and the ext API. Protocol-level client coverage — Codex, Claude Code, Cline, Roo Code, OpenHands, Goose, LibreChat, LangChain, LlamaIndex, n8n and others — with explicit boundaries is listed in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). This is a protocol-level production test, not a claim that every client version, GUI flow or advanced feature is compatible.
+
 ## Why check the response contract?
 
 HTTP 200 alone does not prove compatibility. API Doctor checks for a non-empty, protocol-appropriate response:
