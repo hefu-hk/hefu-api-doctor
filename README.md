@@ -4,6 +4,8 @@
 
 A local-first browser tool for AI API configuration, model discovery and controlled compatibility diagnostics.
 
+Built for developers and teams who run more than one model or provider: agent and coding-tool users switching between Claude-, GPT-, DeepSeek- or Kimi-style models, and small AI SaaS or tool teams that prefer one base URL, one API key and one balance over separate accounts per provider. It pairs with the HeFu AI platform's unified multi-model API, unified billing, OAuth/ext API and end-user key management described in the [HeFu API docs](https://hefu.hk/docs). It is not aimed at casual chat users, at single-model users already served well by an official subscription, or at buyers choosing purely on token price.
+
 - Live tool: https://hefu.hk/api-doctor/
 - GitHub: https://github.com/hefu-hk/hefu-api-doctor
 - Gitee mirror: https://gitee.com/hefu-oss/hefu-api-doctor
@@ -55,6 +57,10 @@ Custom endpoints must permit browser CORS. Public endpoints require HTTPS; HTTP 
 2. Choose a model returned for the current user and application. Unsupported protocols are not offered for that model.
 3. Run the free setup check, review the estimated list price and explicitly consent to one live request.
 4. Generate a client configuration or open HeFu Console. OAuth tokens are never inserted into generated code.
+
+## Client integrations
+
+Generated configurations cover Codex CLI, Claude Code, Cline, n8n, cURL, Python and Node.js. Any OpenAI-compatible client — Cherry Studio, Chatbox, NextChat, LobeChat, Open WebUI, Continue, Roo Code and similar tools — can be pointed at the same verified settings: provider base URL, one API key and the exact model ID. Anything beyond a minimal non-streaming text request — streaming, tool calling, structured output, multimodal — depends on the specific model and client and must be validated in your own integration. API Doctor exists to catch endpoint and model-ID mistakes before you burn quota in a client. Minimal runnable request shapes for each protocol live in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md); platform capabilities for SaaS teams (OAuth/ext, subaccounts, end-user keys) live in the [HeFu API docs](https://hefu.hk/docs).
 
 ## Why check the response contract?
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-12-20
+
+- Reposition README and the Markdown product overview for the target audience: multi-model developers, agent and coding-tool users, and small AI SaaS or tool teams standardizing on one base URL, one API key and one balance; state explicitly who the tool is not for and avoid price-first framing.
+- Add a Client integrations section and [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) with minimal runnable Chat Completions, Responses and Anthropic Messages examples against `https://hefu.hk/v1`, a factual OpenAI-compatible field mapping for Codex CLI, Claude Code, Cline, Continue, Roo Code, Cherry Studio, Chatbox, NextChat, LobeChat, Open WebUI and n8n, and explicit boundaries against claiming untested streaming, tool-calling or multimodal compatibility.
+- Link the HeFu API docs, HeFu Console and integration examples from the README and product overview for main-site interlinking.
+
 ## 0.4.0 — 2026-12-03
 
 - Add optional GA4 and Google Ads measurement for explicitly configured official builds; self-hosted builds remain measurement-free by default.

@@ -1,0 +1,129 @@
+# Client integrations
+
+Minimal, runnable request shapes for the protocols API Doctor checks. Use them to confirm an endpoint before wiring a client, or as the starting point for your own integration.
+
+## Endpoint facts (verified anonymously on 2026-12-20)
+
+- OpenAI-compatible base URL: `https://hefu.hk/v1` (the equivalent alias `https://api.hefu.hk/v1` serves the same routes; both answer `GET /v1/models` with `401` without a key, i.e. the route exists and requires authentication).
+- Direct API authentication: `Authorization: Bearer <HEFU_API_KEY>`. Create and scope keys in [HeFu Console](https://hefu.hk/dashboard).
+- OAuth user-pays alternative: API Doctor authorizes with `ext_api` + `ext_models:read` and calls `https://hefu.hk/api/v1/ext/{chat/completions,responses,messages}` with the user's token, so the tool never touches a raw API key.
+- Exact model IDs come from `GET /v1/models` on your key, or from the model directory in the [HeFu API docs](https://hefu.hk/docs).
+
+## OpenAI Chat Completions
+
+```bash
+export HEFU_API_KEY="your-api-key"
+
+curl "https://hefu.hk/v1/chat/completions" \
+  -H "Authorization: Bearer $HEFU_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "your-model-id", "messages": [{"role": "user", "content": "Hello"}]}'
+```
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["HEFU_API_KEY"], base_url="https://hefu.hk/v1")
+response = client.chat.completions.create(
+    model="your-model-id",
+    messages=[{"role": "user", "content": "Hello"}],
+)
+print(response)
+```
+
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({ apiKey: process.env.HEFU_API_KEY, baseURL: "https://hefu.hk/v1" });
+const response = await client.chat.completions.create({
+  model: "your-model-id",
+  messages: [{ role: "user", content: "Hello" }],
+});
+console.log(response);
+```
+
+## OpenAI Responses (Codex-style providers)
+
+```bash
+curl "https://hefu.hk/v1/responses" \
+  -H "Authorization: Bearer $HEFU_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "your-model-id", "input": "Hello"}'
+```
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(api_key=os.environ["HEFU_API_KEY"], base_url="https://hefu.hk/v1")
+response = client.responses.create(model="your-model-id", input="Hello")
+print(response)
+```
+
+## Anthropic Messages
+
+```bash
+curl "https://hefu.hk/v1/messages" \
+  -H "Authorization: Bearer $HEFU_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "your-model-id", "max_tokens": 1024, "messages": [{"role": "user", "content": "Hello"}]}'
+```
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(api_key=os.environ["HEFU_API_KEY"], base_url="https://hefu.hk")
+response = client.messages.create(
+    model="your-model-id",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Hello"}],
+)
+print(response.content)
+```
+
+```javascript
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic({ apiKey: process.env.HEFU_API_KEY, baseURL: "https://hefu.hk" });
+const response = await client.messages.create({
+  model: "your-model-id",
+  max_tokens: 1024,
+  messages: [{ role: "user", content: "Hello" }],
+});
+console.log(response.content);
+```
+
+## Client field mapping
+
+These clients accept a custom OpenAI-compatible provider. Point each field at the values above and validate with one minimal request (or with API Doctor) before real use.
+
+| Client | Base URL field | Key field | Model field |
+|---|---|---|---|
+| Codex CLI | `base_url` (`~/.codex/config.toml`) | `env_key` | `model` |
+| Claude Code | `ANTHROPIC_BASE_URL` | `ANTHROPIC_AUTH_TOKEN` | `ANTHROPIC_MODEL` |
+| Cline | OpenAI-compatible → `openAiBaseUrl` | `openAiApiKey` | `openAiModelId` |
+| Continue | provider `baseUrl` | `apiKey` | `model` |
+| Roo Code | OpenAI-compatible provider base URL | API key | model ID |
+| Cherry Studio | OpenAI-compatible provider URL | API key | model ID |
+| Chatbox | Custom provider endpoint | API key | model ID |
+| NextChat | `BASE_URL` (custom endpoint) | `API_KEY` | model ID |
+| LobeChat | OpenAI-compatible provider endpoint | API key | model ID |
+| Open WebUI | OpenAI API connection URL | API key | model ID |
+| n8n | OpenAI credential `Base URL` | credential `API Key` | `Model: By ID` |
+
+The mapping lists where each setting lives; it does not claim that every feature of every client has been tested against every model. Streaming, tool calling, structured output and multimodal behavior vary by model — verify them in the client itself.
+
+## Before you integrate
+
+1. Run API Doctor's free preflight against the endpoint to catch base-URL, protocol and model-ID mistakes. It sends no generation request.
+2. Send one explicitly confirmed minimal live check to verify the response contract for the protocol you need.
+3. Only then generate or paste the client configuration, and add advanced features (streaming, tools) one at a time.
+
+## Boundaries
+
+- Examples above are minimal non-streaming request shapes. They are not benchmarks and do not prove streaming, tool calling, structured output or multimodal support.
+- Never expose your API key in client-side code that ships to end users. For SaaS products serving end users, use the OAuth/ext API, subaccounts and end-user keys described in the [HeFu API docs](https://hefu.hk/docs) instead of embedding a master key.
+- Reports and guides from API Doctor deliberately exclude credentials, endpoint URLs, prompts and model outputs.

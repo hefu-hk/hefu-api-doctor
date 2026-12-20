@@ -4,6 +4,8 @@
 
 HeFu API Doctor is a free open-source AI API compatibility checker and client configuration generator. It helps developers validate model IDs and protocol response structures before integrating an AI API.
 
+Who it's for: developers and teams running multiple models or providers — agent and coding-tool users switching between Claude-, GPT-, DeepSeek- or Kimi-style models, and small AI SaaS or tool teams standardizing on one base URL, one API key and one balance. It pairs with the HeFu AI platform's unified multi-model API, unified billing, OAuth/ext API and end-user key management. It is not a price comparison tool and does not claim untested client compatibility.
+
 ## What it does
 
 - Discovers model IDs from HeFu OAuth or a custom OpenAI-compatible endpoint.
@@ -41,7 +43,9 @@ A successful check verifies only that one request returned a valid, non-empty re
 - [GitHub source and documentation](https://github.com/hefu-hk/hefu-api-doctor)
 - [Gitee mirror](https://gitee.com/hefu-oss/hefu-api-doctor)
 - [HeFu API documentation](https://hefu.hk/docs)
+- [HeFu Console](https://hefu.hk/dashboard)
+- [Client integration examples](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/INTEGRATIONS.md)
 - [Validation record](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/VALIDATION.md)
 - [Apache-2.0 license](https://github.com/hefu-hk/hefu-api-doctor/blob/main/LICENSE)
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-20.
