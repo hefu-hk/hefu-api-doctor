@@ -50,6 +50,7 @@ Protocol-level production tests on the HeFu platform (2026-12-20): model discove
 - [Gitee mirror](https://gitee.com/hefu-oss/hefu-api-doctor)
 - [HeFu API documentation](https://hefu.hk/docs)
 - [HeFu Console](https://hefu.hk/dashboard)
+- [AI API gateway pricing compared (Dec 2026 verified rates & fees)](https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/)
 - [Client integration examples](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/INTEGRATIONS.md)
 - [Validation record](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/VALIDATION.md)
 - [Apache-2.0 license](https://github.com/hefu-hk/hefu-api-doctor/blob/main/LICENSE)

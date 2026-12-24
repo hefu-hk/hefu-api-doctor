@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f7f7" />
+  <meta name="description" content="AI API gateway pricing compared for December 2026: token list rates for DeepSeek, Kimi, GLM, Claude and GPT, top-up fee structures, free-tier trade-offs, and when a unified API beats official billing." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+  <link rel="canonical" href="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+  <link rel="alternate" hreflang="en" href="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/" />
+  <link rel="alternate" hreflang="x-default" href="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="HeFu API Doctor" />
+  <meta property="og:title" content="AI API gateway pricing compared: token rates, fees and trade-offs" />
+  <meta property="og:description" content="Verified December 2026 token rates and gateway fee structures — including where a unified gateway does not save money." />
+  <meta property="og:url" content="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+  <meta property="og:image" content="https://hefu.hk/api-doctor/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/api-doctor/favicon.svg" />
+  <link rel="stylesheet" href="/api-doctor/guides/guide.css" />
+  <title>AI API Gateway Pricing Compared (Dec 2026): Token Rates &amp; Fees | HeFu</title>
+  <script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "AI API gateway pricing compared: token rates, fees and trade-offs", "description": "Verified December 2026 token rates for DeepSeek, Kimi, GLM, Claude and GPT, gateway top-up fee comparison, and when unified billing beats official API accounts.", "datePublished": "2026-12-24", "dateModified": "2026-12-24", "inLanguage": "en", "mainEntityOfPage": "https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/", "author": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "publisher": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "isAccessibleForFree": true}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does HeFu discount token prices below official rates?", "acceptedAnswer": {"@type": "Answer", "text": "Not by default. Verified on 2026-12-24 against HeFu's public model catalog, all 108 comparable models had standard per-token prices equal to official_price_input and official_price_output (a 1.0 ratio), and 0 models were flagged is_free. Check live rates on the model catalog because pricing and discounts can change."}}, {"@type": "Question", "name": "What fees matter besides per-token list price?", "acceptedAnswer": {"@type": "Answer", "text": "Compare top-up or platform fees, minimum top-up amounts, and free-tier availability. Public 2026 comparison sources report OpenRouter's Standard plan adds a 5.5% fee on credit purchases (8% reported for Business), while its free-model pool is available without purchase. Always confirm current terms on each gateway's official pricing page."}}, {"@type": "Question", "name": "When is a unified gateway better than official provider APIs?", "acceptedAnswer": {"@type": "Answer", "text": "When you need one bill and one API key format across model families, sub-accounts and end-user key/quota controls for a small SaaS, or easier access to Chinese model families from outside mainland China without separate vendor accounts. If you run one model on a paid official account at small volume, official billing is usually simpler."}}, {"@type": "Question", "name": "How can I test an endpoint before paying?", "acceptedAnswer": {"@type": "Answer", "text": "Run API Doctor's free preflight first: it checks base URL, model ID and response contract without sending a generation request. A live test call only runs after you explicitly confirm the cost. HeFu also offers a developer trial credit by application (manual review, $1 on approval as of 2026-12-24) rather than an instant sign-up giveaway."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "API Doctor", "item": "https://hefu.hk/api-doctor/"}, {"@type": "ListItem", "position": 2, "name": "AI API gateway pricing compared: token rates, fees and trade-offs", "item": "https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/"}]}]}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/api-doctor/"><img src="/api-doctor/favicon.svg" alt="" width="30" height="30" /><span>HeFu API Doctor</span></a>
+    <nav class="header-nav" aria-label="Page navigation"><a href="/api-doctor/">Open the tool</a><a class="language-link" href="/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/" hreflang="zh-CN" lang="zh-CN">中文</a></nav>
+  </header>
+  <main>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/api-doctor/">API Doctor</a><span>→</span><span>AI API pricing</span></nav>
+    <article>
+      <header class="article-header">
+        <span class="kicker">Pricing · LLM gateways · Verified data</span>
+        <h1>AI API gateway pricing compared: what a unified key really costs</h1>
+        <p class="lede">Token prices at list rate rarely tell the whole story. This page compares verified per-token rates, gateway top-up fees and free-tier trade-offs — including where a unified gateway is the wrong choice.</p>
+        <div class="article-meta">Verified 2026-12-24 · Vendor disclosure: published by HeFu (Hong Kong Hefubao Technology Co., Limited) · No model generation requests were run to compile this data</div>
+      </header>
+
+      <div class="quick-answer"><strong>Quick answer</strong><p>On 2026-12-24 HeFu listed <strong>108 comparable models at exactly official per-token list rates</strong> (0 discount, 0 free-flagged models). If you want zero-cost experimentation, a gateway with a free-model pool (such as OpenRouter's free tier) is easier. If you need Chinese and US model families on one Hong Kong bill with sub-accounts and end-user quotas, compare total fees below rather than token unit price alone.</p></div>
+
+      <section>
+        <h2>1. Token price vs. gateway fee: the three numbers to compare</h2>
+        <p>When developers compare AI gateways, token list price is only one column. Check all three:</p>
+        <ul>
+          <li><strong>Per-token rate:</strong> input and output price per million tokens, plus cache-hit pricing if your client uses prompt caching.</li>
+          <li><strong>Top-up or platform fee:</strong> OpenRouter's Standard plan is reported in 2026 pricing comparisons as adding a 5.5% fee on credit purchases (8% for Business). Vercel's AI Gateway documentation and 2026 comparison pages describe zero token markup for Bring-Your-Own-Key routing. Always re-check official pricing pages before buying.</li>
+          <li><strong>Minimum top-up and free tier:</strong> free models cost nothing to try; a small auto-credited trial or free-model pool beats an application form if you only want to test one request tonight.</li>
+        </ul>
+        <div class="note"><strong>Vendor position, stated plainly:</strong> HeFu's public campaign config on 2026-12-24 offers a developer trial credit by <em>application</em> (manual review, $1 on approval), not an instant sign-up giveaway. Trial credit is for API usage only and is non-withdrawable. Treat free-credit comparisons accordingly.</div>
+      </section>
+
+      <section>
+        <h2>2. Verified per-token price snapshot (USD per 1M tokens)</h2>
+        <p>Retrieved 2026-12-24 from HeFu's public catalog endpoint <code>/api/v1/public/models</code> and compared against the same response's <code>official_price</code> fields. All 14 rows match official list rates; prices can change, so check the <a class="inline-link" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=gateway-pricing-comparison">live model catalog</a> before budgeting.</p>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:560px"><thead><tr><th>Model ID</th><th>Vendor</th><th>Input / 1M</th><th>Output / 1M</th><th>Context</th></tr></thead><tbody><tr><td><code>glm-5.3-flash</code></td><td>Zhipu / GLM</td><td>$0.12</td><td>$0.42</td><td>1M</td></tr><tr><td><code>gpt-5-mini</code></td><td>OpenAI</td><td>$0.25</td><td>$2.00</td><td>400K</td></tr><tr><td><code>deepseek-v4.1-flash-1214</code></td><td>DeepSeek</td><td>$0.30</td><td>$1.20</td><td>1M</td></tr><tr><td><code>deepseek-v4-flash</code></td><td>DeepSeek</td><td>$0.45</td><td>$1.34</td><td>1M</td></tr><tr><td><code>claude-haiku-4-5</code></td><td>Anthropic</td><td>$1.00</td><td>$5.00</td><td>200K</td></tr><tr><td><code>gpt-5</code></td><td>OpenAI</td><td>$1.25</td><td>$10.00</td><td>400K</td></tr><tr><td><code>glm-5.3</code></td><td>Zhipu / GLM</td><td>$1.19</td><td>$4.17</td><td>1M</td></tr><tr><td><code>deepseek-v4-pro</code></td><td>DeepSeek</td><td>$1.34</td><td>$4.02</td><td>1M</td></tr><tr><td><code>qwen3.8-max</code></td><td>Alibaba / Qwen</td><td>$1.79</td><td>$5.36</td><td>128K</td></tr><tr><td><code>kimi-k3.1-pro</code></td><td>Moonshot / Kimi</td><td>$1.94</td><td>$10.13</td><td>1M</td></tr><tr><td><code>claude-sonnet-5-5</code></td><td>Anthropic</td><td>$2.00</td><td>$10.00</td><td>1M</td></tr><tr><td><code>gemini-3.1-pro-preview</code></td><td>Google / Gemini</td><td>$2.12</td><td>$12.69</td><td>1M</td></tr><tr><td><code>kimi-k3</code></td><td>Moonshot / Kimi</td><td>$2.98</td><td>$14.90</td><td>1M</td></tr><tr><td><code>claude-opus-5-5</code></td><td>Anthropic</td><td>$4.00</td><td>$20.00</td><td>1M</td></tr></tbody></table></div>
+        <p>Across the full catalog on that date: <strong>131 models total</strong>, 108 text models with numeric input prices, and <strong>108 of 108 at ratio 1.0 against official input price</strong> (output prices also matched). Context and pricing tiers can vary by specific dated snapshot — the table above uses the exact public model IDs shown.</p>
+      </section>
+
+      <section>
+        <h2>3. Gateway comparison: fees and what you actually get</h2>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:620px"><thead><tr><th>Option</th><th>Cost shape</th><th>Strengths</th><th>Trade-offs</th></tr></thead><tbody>
+        <tr><td><strong>Official provider direct</strong></td><td>List token rate; separate accounts per vendor</td><td>First-party trust, official docs and rate limits, native features first</td><td>Multiple accounts, invoices and keys; some providers require region-specific sign-up/payment details</td></tr>
+        <tr><td><strong>OpenRouter</strong></td><td>Reported 5.5% fee on credit purchases (Standard) on top of model rates; free-model pool</td><td>Broadest model catalog, free models for $0 experimentation, established reputation</td><td>Credit-purchase fee; free-tier rate limits; vendor model IDs use prefixed slugs</td></tr>
+        <tr><td><strong>Vercel AI Gateway</strong></td><td>Public 2026 coverage reports no token markup (especially BYOK)</td><td>Fits Vercel stacks, unified billing with observability</td><td>Focused on teams already using Vercel infrastructure; check non-Vercel and BYOK terms</td></tr>
+        <tr><td><strong>HeFu</strong></td><td>Official list token rates on all 108 comparable models (verified 2026-12-24); check checkout for live top-up terms</td><td>Chinese + US model families on one HK account; sub-accounts and end-user keys/quota; payment rails enabled on 2026-12-24 include card via Stripe, Antom and crypto via NOWPayments; OAuth user-pays integration for third-party apps</td><td>No token discount and no free models in the catalog snapshot; $1 trial credit requires manual review; smaller ecosystem than OpenRouter</td></tr>
+        </tbody></table></div>
+        <p>For a deeper team-oriented comparison, see the written guides on our SSR blog: <a class="inline-link" href="https://blog.hefu.hk/en/blog/hefu-vs-openrouter-which-is-better">HeFu vs OpenRouter: Which Is Better?</a>, <a class="inline-link" href="https://blog.hefu.hk/en/blog/ai-gateway-pricing">AI gateway pricing</a> and <a class="inline-link" href="https://blog.hefu.hk/en/blog/openrouter-alternative-for-chinese-models">OpenRouter alternative for Chinese models</a>.</p>
+      </section>
+
+      <section>
+        <h2>4. When HeFu fits — and when it does not</h2>
+        <p><strong>A reasonable fit:</strong></p>
+        <ul>
+          <li>APAC and global teams combining DeepSeek, Kimi, GLM, Qwen and Claude/GPT under one key and one invoice without separate Chinese-vendor onboarding.</li>
+          <li>Small AI SaaS teams that need sub-accounts, end-user keys, per-user quotas and usage records from one platform.</li>
+          <li>Builders who want to pay by card, Antom or crypto from one balance.</li>
+        </ul>
+        <p><strong>Not a good fit:</strong></p>
+        <ul>
+          <li>Single-model users who already have an official subscription and want the lowest token price — official direct billing is simpler.</li>
+          <li>Developers looking primarily for free-model experimentation with zero review — OpenRouter's free tier serves that better today.</li>
+        </ul>
+        <div class="cta">
+          <div><h2>Verify before you spend</h2><p>API Doctor checks base URL, model ID and response structure for free with no generation request. One live check runs only after you confirm the cost.</p></div>
+          <div class="cta-actions"><a class="button primary" href="/api-doctor/">Run free preflight</a><a class="button secondary" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=gateway-pricing-comparison">Check live prices</a><a class="button secondary" href="https://hefu.hk/login?utm_source=api-doctor&utm_medium=guide&utm_campaign=gateway-pricing-comparison">Sign in to HeFu</a></div>
+        </div>
+      </section>
+
+      <section class="faq">
+        <h2>Common questions</h2>
+        <details><summary>Does HeFu discount token prices below official rates?</summary><p>Not by default. Verified on 2026-12-24 against HeFu's public model catalog, all 108 comparable models had standard per-token prices equal to official_price_input and official_price_output (a 1.0 ratio), and 0 models were flagged is_free. Check live rates on the model catalog because pricing and discounts can change.</p></details><details><summary>What fees matter besides per-token list price?</summary><p>Compare top-up or platform fees, minimum top-up amounts, and free-tier availability. Public 2026 comparison sources report OpenRouter's Standard plan adds a 5.5% fee on credit purchases (8% reported for Business), while its free-model pool is available without purchase. Always confirm current terms on each gateway's official pricing page.</p></details><details><summary>When is a unified gateway better than official provider APIs?</summary><p>When you need one bill and one API key format across model families, sub-accounts and end-user key/quota controls for a small SaaS, or easier access to Chinese model families from outside mainland China without separate vendor accounts. If you run one model on a paid official account at small volume, official billing is usually simpler.</p></details><details><summary>How can I test an endpoint before paying?</summary><p>Run API Doctor's free preflight first: it checks base URL, model ID and response contract without sending a generation request. A live test call only runs after you explicitly confirm the cost. HeFu also offers a developer trial credit by application (manual review, $1 on approval as of 2026-12-24) rather than an instant sign-up giveaway.</p></details>
+      </section>
+
+      <section class="sources">
+        <h2>Sources and further reading</h2>
+        <ul>
+          <li><a href="https://hefu.hk/api/v1/public/models" target="_blank" rel="noreferrer">HeFu public model catalog API</a> (prices, official_price fields and model flags retrieved 2026-12-24)</li>
+          <li><a href="https://openrouter.ai/pricing" target="_blank" rel="noreferrer">OpenRouter pricing page</a> (fee figures cross-checked against 2026 published comparisons: <a class="inline-link" href="https://aiproductivelab.com/openrouter-alternatives/" target="_blank" rel="noreferrer">AI Productive Lab</a>, <a class="inline-link" href="https://www.memetik.ai/guides/openrouter-alternatives" target="_blank" rel="noreferrer">MEMETIK</a>)</li>
+          <li><a href="https://vercel.com/i/openrouter-alternatives" target="_blank" rel="noreferrer">Vercel: OpenRouter alternatives</a></li>
+          <li><a href="https://hefu.hk/docs">HeFu public API documentation</a> · <a href="/api-doctor/guides/codex-responses-404/">Codex custom provider 404 guide</a> · <a href="/api-doctor/guides/n8n-openai-compatible-404/">n8n 404 guide</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <footer><span>© 2026 HeFu API Doctor · Open-source, privacy-first diagnostics</span><span><a href="https://github.com/hefu-hk/hefu-api-doctor">GitHub</a> · <a href="/api-doctor/">Client configuration generator</a></span></footer>
+</body>
+</html>

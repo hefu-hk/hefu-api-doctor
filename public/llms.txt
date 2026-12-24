@@ -19,6 +19,11 @@ Important boundaries:
 - [n8n OpenAI-compatible model node 404 checklist](https://hefu.hk/api-doctor/guides/n8n-openai-compatible-404/): Compare HTTP Request and model-node Base URL, model ID, Responses settings, tools and retries.
 - [n8n 中文排障指南](https://hefu.hk/api-doctor/zh-cn/guides/n8n-openai-compatible-404/): HTTP Request 成功但模型节点 404 的分步检查。
 
+## Pricing comparisons
+
+- [AI API gateway pricing compared (December 2026)](https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/): Verified per-token rates, gateway top-up fee comparison and honest trade-offs, with vendor disclosure.
+- [AI API 网关价格对比（2026年12月实测）](https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/): 实测目录单价、充值费率差异与适用人群。
+
 ## Product and source
 
 - [Product overview](https://hefu.hk/api-doctor/index.md): Concise English and Chinese product facts, supported protocols, privacy, billing and limitations.

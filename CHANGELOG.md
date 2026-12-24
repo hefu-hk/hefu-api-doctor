@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 — 2026-12-24
+
+- Add bilingual static comparison guide [AI API gateway pricing compared](https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/) (`/api-doctor/guides/ai-api-gateway-pricing-comparison/` and Chinese counterpart) with verified 2026-12-24 per-token catalog rates, gateway top-up fee comparison, trial-credit terms stated plainly, FAQ structured data, UTM-tagged links to live model catalog and cross-links to related guides.
+- Add the new pages to `sitemap.xml` (with hreflang alternates), `llms.txt`, `index.md` and the sources sections of all four existing guides.
+
 ## 0.4.2 — 2026-12-20
 
 - Document the HeFu platform's production acceptance results (2026-12-20) in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): HK two rounds 15/15 and CN (`glm-5.3`) 15/15 across model discovery, OpenAI Chat Completions (including the `max_completion_tokens` alias), OpenAI Responses (including `instructions`), Anthropic Messages, OAuth PKCE S256 and the ext API, with a protocol-level client coverage table and explicit boundaries against claiming per-client GUI or advanced-feature compatibility.

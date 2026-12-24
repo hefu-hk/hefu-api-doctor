@@ -42,4 +42,22 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/" />
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

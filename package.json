@@ -1,6 +1,6 @@
 {
   "name": "@hefu/api-doctor",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "type": "module",
   "description": "Local-first AI API compatibility diagnostics and client configuration generator",

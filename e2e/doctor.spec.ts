@@ -100,9 +100,22 @@ test("publishes answer-ready content and discovery metadata", async ({ page }) =
   const sitemap = await page.request.get(new URL("sitemap.xml", page.url()).toString());
   expect(sitemap.ok()).toBe(true);
   const sitemapText = await sitemap.text();
-  expect(sitemapText.match(/<loc>/g)).toHaveLength(5);
+  expect(sitemapText.match(/<loc>/g)).toHaveLength(7);
   expect(sitemapText).toContain("zh-cn/guides/codex-responses-404/");
   expect(sitemapText).toContain("zh-cn/guides/n8n-openai-compatible-404/");
+  expect(sitemapText).toContain("zh-cn/guides/ai-api-gateway-pricing-comparison/");
+
+  for (const guideUrl of [
+    "guides/ai-api-gateway-pricing-comparison/",
+    "zh-cn/guides/ai-api-gateway-pricing-comparison/",
+  ]) {
+    const response = await page.request.get(new URL(guideUrl, page.url()).toString());
+    expect(response.ok()).toBe(true);
+    const html = await response.text();
+    expect(html).toContain('application/ld+json');
+    expect(html).toContain('FAQPage');
+    expect(html).toContain('canonical');
+  }
 });
 
 test("troubleshoots Codex and n8n locally and generates n8n setup without network calls", async ({ page }) => {
