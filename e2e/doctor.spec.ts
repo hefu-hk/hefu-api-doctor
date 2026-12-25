@@ -109,7 +109,7 @@ test("publishes answer-ready content and discovery metadata", async ({ page }) =
     "guides/ai-api-gateway-pricing-comparison/",
     "zh-cn/guides/ai-api-gateway-pricing-comparison/",
   ]) {
-    const response = await page.request.get(new URL(guideUrl, page.url()).toString());
+    const response = await page.request.get(new URL(`${guideUrl}index.html`, page.url()).toString());
     expect(response.ok()).toBe(true);
     const html = await response.text();
     expect(html).toContain('application/ld+json');
