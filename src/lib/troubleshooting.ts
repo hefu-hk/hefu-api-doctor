@@ -1,7 +1,7 @@
 import type { Language, Protocol } from "../types";
 import type { ClientTarget } from "./configGenerator";
 
-export type TroubleshootingClient = "codex" | "n8n";
+export type TroubleshootingClient = "codex" | "n8n" | "opencode";
 export type TroubleshootingSymptom = "not-found" | "auth" | "rate-limit" | "client-only";
 
 export interface TroubleshootingAdvice {
@@ -184,6 +184,88 @@ const advice: Record<TroubleshootingClient, Record<TroubleshootingSymptom, Recor
       },
     },
   },
+  opencode: {
+    "not-found": {
+      en: {
+        title: "OpenCode returns 404 or model not found",
+        summary: "Check baseURL, the provider npm package and the top-level model reference together.",
+        steps: [
+          "Set options.baseURL to the provider base ending in /v1 — not a full /chat/completions or /responses path. Remove trailing endpoint segments.",
+          "Keep npm set to \"@ai-sdk/openai-compatible\" for a Chat Completions provider. Point top-level model to \"provider/model-id\" and ensure that exact model ID is a key in provider.models.",
+          "Remember OpenCode also falls back to a default model if top-level model is omitted. Always set \"model\" explicitly so the first turn calls your intended provider.",
+        ],
+      },
+      "zh-CN": {
+        title: "OpenCode 返回 404 或找不到模型",
+        summary: "同时检查 baseURL、提供商 npm 适配包和顶层 model 引用。",
+        steps: [
+          "options.baseURL 应填以 /v1 结尾的服务端点，不要填完整的 /chat/completions 或 /responses 路径。",
+          "Chat Completions 提供商保持 npm 为 \"@ai-sdk/openai-compatible\"；顶层 model 写成 \"提供商键/准确模型 ID\"，并确认该模型 ID 是 provider.models 下的键。",
+          "不写顶层 model 时 OpenCode 会回落到内置默认模型（可能去调别的模型导致 404）。务必显式配置 \"model\"。",
+        ],
+      },
+    },
+    auth: {
+      en: {
+        title: "OpenCode returns 401 or key errors",
+        summary: "OpenCode resolves {env:VAR} in the environment of the process that launched it.",
+        steps: [
+          "Export the variable named in options.apiKey (for example {env:HEFU_API_KEY}) in the same terminal session that starts opencode, then start opencode from that session.",
+          "Prefer {env:VAR} references over writing real keys into opencode.json, especially if the config file sits in a project folder tracked by git.",
+          "For 401 replace or rotate the key; for 403 check model access and account permissions. Changing baseURL does not grant model permission.",
+        ],
+      },
+      "zh-CN": {
+        title: "OpenCode 返回 401 或密钥报错",
+        summary: "{env:VAR} 读取的是启动 OpenCode 进程所在环境变量。",
+        steps: [
+          "在启动 opencode 的同一个终端会话里 export options.apiKey 中引用的环境变量（如 HEFU_API_KEY），再启动 opencode。",
+          "优先用 {env:VAR} 引用，不要把真实 Key 直接写进项目目录里的 opencode.json（容易被 git 提交或分享泄露）。",
+          "401 更换有效 Key；403 检查模型权限与账号权限，改 baseURL 不会增加模型权限。",
+        ],
+      },
+    },
+    "rate-limit": {
+      en: {
+        title: "OpenCode hits 429 or balance limits",
+        summary: "Agent loops can multiply one rate limit or low-balance error into many failed attempts.",
+        steps: [
+          "Check usable balance and the specific limit reported (RPM, TPM or concurrency) separately before retrying.",
+          "Stop or pause the agent task instead of letting it keep retrying a 402/429 in a tool loop, which can add load and charges.",
+          "Resume once with one small prompt after limits recover; reduce parallel OpenCode sessions if the limit is concurrency.",
+        ],
+      },
+      "zh-CN": {
+        title: "OpenCode 触发 429 或余额限制",
+        summary: "Agent 循环会把一次限流或余额不足放大成多轮失败请求。",
+        steps: [
+          "分开检查可用余额和具体触发的限制（RPM、TPM 或并发），不要混为一谈。",
+          "遇到 402/429 先暂停 Agent 任务，不要让工具循环自动反复重试而继续增加负载和费用。",
+          "限制恢复后先用一个最小提示词恢复一次；若是并发限制，减少同时运行的 OpenCode 会话数。",
+        ],
+      },
+    },
+    "client-only": {
+      en: {
+        title: "cURL works but OpenCode fails",
+        summary: "OpenCode custom providers read options in opencode.json, not OpenAI shell variables by default.",
+        steps: [
+          "Do not assume exporting OPENAI_BASE_URL or OPENAI_API_KEY configures your custom provider. Put baseURL and {env:...} explicitly under provider.<key>.options.",
+          "Check config precedence: project-level opencode.json can override fields from ~/.config/opencode/opencode.json. Verify the file you edited is the one in effect.",
+          "Run opencode with one minimal text prompt and your configured model first, before adding MCP servers or heavy tool calls.",
+        ],
+      },
+      "zh-CN": {
+        title: "终端里 cURL 能通，但 OpenCode 不行",
+        summary: "OpenCode 自定义提供商默认读 opencode.json 里的 options，而不是 OpenAI 环境变量。",
+        steps: [
+          "不要以为 export OPENAI_BASE_URL 或 OPENAI_API_KEY 就会作用于自定义提供商；要在 provider.<键>.options 里显式写 baseURL 和 {env:...}。",
+          "注意配置优先级：项目目录下的 opencode.json 会覆盖 ~/.config/opencode/opencode.json 同名字段，确认你改的是当前生效的那份。",
+          "先用已配置模型跑一个最小纯文本提示词，确认通了再加 MCP 工具或复杂 Agent 配置。",
+        ],
+      },
+    },
+  },
 };
 
 export function troubleshootingAdvice(
@@ -191,7 +273,7 @@ export function troubleshootingAdvice(
   symptom: TroubleshootingSymptom,
   language: Language,
 ): TroubleshootingAdvice {
-  const guide = client === "codex" ? "codex-responses-404" : "n8n-openai-compatible-404";
+  const guide = client === "codex" ? "codex-responses-404" : client === "n8n" ? "n8n-openai-compatible-404" : "three-protocol-conversion";
   return {
     ...advice[client][symptom][language],
     guidePath: `${language === "zh-CN" ? "zh-cn/" : ""}guides/${guide}/`,
@@ -201,7 +283,7 @@ export function troubleshootingAdvice(
 }
 
 export function isTroubleshootingClient(value: string | null): value is TroubleshootingClient {
-  return value === "codex" || value === "n8n";
+  return value === "codex" || value === "n8n" || value === "opencode";
 }
 
 export function isTroubleshootingSymptom(value: string | null): value is TroubleshootingSymptom {

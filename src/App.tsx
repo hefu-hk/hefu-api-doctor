@@ -3,7 +3,7 @@ import { doctorConfig, measurementConfig, oauthConfigured } from "./config";
 import { effectiveClientProtocol, generateClientConfig } from "./lib/configGenerator";
 import type { ClientTarget } from "./lib/configGenerator";
 import { fetchCustomModelIds } from "./lib/customModels";
-import { isLoopbackBaseUrl, runDiagnostic, sanitizeDiagnosticText, validateDiagnosticInput } from "./lib/diagnostics";
+import { isLoopbackBaseUrl, runDiagnostic, sanitizeDiagnosticText, validateDiagnosticInput, normalizeBaseUrl } from "./lib/diagnostics";
 import { initialLanguage, translate } from "./lib/i18n";
 import type { TranslationKey } from "./lib/i18n";
 import { hefuLink, sourceLinks } from "./lib/links";
@@ -18,6 +18,7 @@ import type { ConnectionKind, DiagnosticInput, DiagnosticResult, Language, Model
 
 const clients: { id: ClientTarget; label: string }[] = [
   { id: "codex", label: "Codex CLI" },
+  { id: "opencode", label: "OpenCode" },
   { id: "n8n", label: "n8n" },
   { id: "claude-code", label: "Claude Code" },
   { id: "cline", label: "Cline" },
@@ -30,6 +31,9 @@ type NoticeTone = "info" | "success" | "error";
 type CopyTarget = "config" | "report" | null;
 type WorkspaceTab = "diagnose" | "configure" | "troubleshoot";
 
+const clientTargetIds: ClientTarget[] = ["codex", "opencode", "n8n", "claude-code", "cline", "curl", "python", "nodejs"];
+const paramConfigClient = new URLSearchParams(window.location.search).get("config_client");
+const initialConfigClient: ClientTarget | null = clientTargetIds.find((item) => item === paramConfigClient) || null;
 const pageParams = new URLSearchParams(window.location.search);
 const initialTroubleClient: TroubleshootingClient = isTroubleshootingClient(pageParams.get("client")) ? pageParams.get("client") as TroubleshootingClient : "codex";
 const initialTroubleSymptom: TroubleshootingSymptom = isTroubleshootingSymptom(pageParams.get("symptom")) ? pageParams.get("symptom") as TroubleshootingSymptom : "not-found";
@@ -37,7 +41,7 @@ const initialTroubleSymptom: TroubleshootingSymptom = isTroubleshootingSymptom(p
 export default function App() {
   const [language, setLanguage] = useState<Language>(initialLanguage);
   const t = (key: TranslationKey) => translate(language, key);
-  const [tab, setTab] = useState<WorkspaceTab>(isTroubleshootingClient(pageParams.get("client")) ? "troubleshoot" : "diagnose");
+  const [tab, setTab] = useState<WorkspaceTab>(initialConfigClient ? "configure" : isTroubleshootingClient(pageParams.get("client")) ? "troubleshoot" : "diagnose");
   const [troubleClient, setTroubleClient] = useState<TroubleshootingClient>(initialTroubleClient);
   const [troubleSymptom, setTroubleSymptom] = useState<TroubleshootingSymptom>(initialTroubleSymptom);
   const [connection, setConnection] = useState<ConnectionKind>("hefu");
@@ -65,7 +69,7 @@ export default function App() {
   const [configConnection, setConfigConnection] = useState<ConnectionKind>("hefu");
   const [configProtocol, setConfigProtocol] = useState<Protocol>("chat");
   const [configBaseUrl, setConfigBaseUrl] = useState("");
-  const [client, setClient] = useState<ClientTarget>("codex");
+  const [client, setClient] = useState<ClientTarget>(initialConfigClient || "codex");
   const oauthStarted = useRef(false);
   const resultRef = useRef<HTMLElement>(null);
 
@@ -236,8 +240,28 @@ export default function App() {
 
   const runPreflight = () => {
     const error = setupError();
-    setNotice(error || t("preflightPassed"));
-    setNoticeTone(error ? "error" : "success");
+    if (error) {
+      setNotice(error);
+      setNoticeTone("error");
+      return;
+    }
+    if (connection === "custom") {
+      const cleanedBase = normalizeBaseUrl(customBaseUrl);
+      const cleanedModel = customModel.trim();
+      if (customModelIds.length > 0 && !customModelIds.includes(cleanedModel)) {
+        setNotice(t("modelNotInCatalog"));
+        setNoticeTone("error");
+        return;
+      }
+      if (cleanedBase !== customBaseUrl) {
+        setCustomBaseUrl(cleanedBase);
+        setNotice(`${t("baseUrlCleaned")} ${cleanedBase}. ${t("preflightPassed")}`);
+        setNoticeTone("success");
+        return;
+      }
+    }
+    setNotice(t("preflightPassed"));
+    setNoticeTone("success");
   };
 
   const loadCustomModels = async () => {
@@ -511,7 +535,7 @@ export default function App() {
           <section className="panel troubleshoot-panel" id="troubleshoot-panel" role="tabpanel" aria-labelledby="troubleshoot-tab">
             <div className="config-intro"><h2>{t("troubleshootTitle")}</h2><p className="muted">{t("troubleshootDescription")}</p></div>
             <div className="troubleshoot-controls">
-              <label>{t("troubleClient")}<select value={troubleClient} onChange={(event) => setTroubleClient(event.target.value as TroubleshootingClient)}><option value="codex">Codex CLI</option><option value="n8n">n8n</option></select></label>
+              <label>{t("troubleClient")}<select value={troubleClient} onChange={(event) => setTroubleClient(event.target.value as TroubleshootingClient)}><option value="codex">Codex CLI</option><option value="opencode">OpenCode</option><option value="n8n">n8n</option></select></label>
               <label>{t("troubleSymptom")}<select value={troubleSymptom} onChange={(event) => setTroubleSymptom(event.target.value as TroubleshootingSymptom)}><option value="not-found">{t("symptomNotFound")}</option><option value="auth">{t("symptomAuth")}</option><option value="rate-limit">{t("symptomRateLimit")}</option><option value="client-only">{t("symptomClientOnly")}</option></select></label>
             </div>
             <article className="advice-card" aria-live="polite">
@@ -534,8 +558,8 @@ export default function App() {
                 <label>{t("configModel")}<input value={configModel} onChange={(event) => setConfigModel(event.target.value)} placeholder="your-model-id" /></label>
                 <label>{t("configConnection")}<select value={configConnection} onChange={(event) => setConfigConnection(event.target.value as ConnectionKind)}><option value="hefu">{t("useHefu")}</option><option value="custom">{t("useCustom")}</option></select></label>
                 {configConnection === "custom" && <label>{t("configCustomBase")}<input value={configBaseUrl} onChange={(event) => setConfigBaseUrl(event.target.value)} placeholder="https://provider.example/v1" /></label>}
-                {client !== "codex" && client !== "claude-code" && client !== "cline" && <label>{t("protocol")}<select value={client === "n8n" ? effectiveConfigProtocol : configProtocol} onChange={(event) => setConfigProtocol(event.target.value as Protocol)}><option value="chat">{t("chatProtocol")}</option><option value="responses">{t("responsesProtocol")}</option>{client !== "n8n" && <option value="anthropic">{t("anthropicProtocol")}</option>}</select></label>}
-                {(client === "codex" || client === "claude-code" || client === "cline") && <div className="fixed-protocol"><span>{t("requiredProtocol")}</span><strong>{protocolText(effectiveConfigProtocol)}</strong></div>}
+                {client !== "codex" && client !== "claude-code" && client !== "cline" && client !== "opencode" && <label>{t("protocol")}<select value={client === "n8n" ? effectiveConfigProtocol : configProtocol} onChange={(event) => setConfigProtocol(event.target.value as Protocol)}><option value="chat">{t("chatProtocol")}</option><option value="responses">{t("responsesProtocol")}</option>{client !== "n8n" && <option value="anthropic">{t("anthropicProtocol")}</option>}</select></label>}
+                {(client === "codex" || client === "claude-code" || client === "cline" || client === "opencode") && <div className="fixed-protocol"><span>{t("requiredProtocol")}</span><strong>{protocolText(effectiveConfigProtocol)}</strong></div>}
               </div>
               <div className="code-panel">
                 <div className="code-heading"><span>{t("generatedCode")}</span><button className="button secondary small-button" onClick={() => copyText(generatedConfig, "config")}>{copied === "config" ? t("copied") : t("copyConfig")}</button></div>

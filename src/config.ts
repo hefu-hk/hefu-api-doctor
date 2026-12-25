@@ -12,7 +12,7 @@ export const doctorConfig: DoctorConfig = {
   hefuBaseUrl: baseUrl,
   clientId: (import.meta.env.VITE_OAUTH_CLIENT_ID as string | undefined)?.trim() || "",
   redirectUri,
-  toolVersion: "0.5.1",
+  toolVersion: "0.6.0",
 };
 
 export const measurementConfig = createMeasurementConfig({

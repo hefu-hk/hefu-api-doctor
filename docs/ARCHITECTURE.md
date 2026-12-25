@@ -21,7 +21,7 @@
 ## No-request troubleshooting and guides
 
 - Client and symptom choices come from allowlisted values and select a local bilingual checklist. They never initiate network requests or claim that an endpoint was tested.
-- Only non-sensitive `client` and `symptom` query parameters preselect the troubleshooting view. Endpoint URLs, credentials, prompts and outputs are never accepted in guide links.
+- Only allowlisted non-sensitive `client` and `symptom` query parameters preselect the troubleshooting view, and allowlisted `config_client` preselects a client in the config generator. Endpoint URLs, credentials, prompts and outputs are never accepted in guide links.
 - Static guides contain configuration examples and safety boundaries but no executable scripts, trackers or credential collection.
 
 ## Model discovery and setup validation

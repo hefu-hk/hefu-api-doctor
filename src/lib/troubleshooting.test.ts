@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isTroubleshootingClient, isTroubleshootingSymptom, troubleshootingAdvice } from "./troubleshooting";
 
-const clients = ["codex", "n8n"] as const;
+const clients = ["codex", "n8n", "opencode"] as const;
 const symptoms = ["not-found", "auth", "rate-limit", "client-only"] as const;
 
 describe("client troubleshooting", () => {
@@ -14,7 +14,7 @@ describe("client troubleshooting", () => {
           expect(result.summary.trim().length).toBeGreaterThan(0);
           expect(result.steps).toHaveLength(3);
           expect(result.steps.every((step) => step.trim().length > 0)).toBe(true);
-          expect(result.guidePath).toContain(`guides/${client === "codex" ? "codex-responses-404" : "n8n-openai-compatible-404"}/`);
+          expect(result.guidePath).toContain(`guides/${client === "codex" ? "codex-responses-404" : client === "n8n" ? "n8n-openai-compatible-404" : "three-protocol-conversion"}/`);
         }
       }
     }
@@ -32,9 +32,19 @@ describe("client troubleshooting", () => {
     expect(n8n.steps.join(" ")).toContain("one at a time");
   });
 
+  it("provides OpenCode-specific first-failure guidance without changing model paths", () => {
+    const nf = troubleshootingAdvice("opencode", "not-found", "en");
+    expect(nf.configTarget).toBe("opencode");
+    expect(nf.configProtocol).toBe("chat");
+    expect(nf.steps.join(" ")).toContain("default model");
+    expect(nf.guidePath).toBe("guides/three-protocol-conversion/");
+    expect(troubleshootingAdvice("opencode", "client-only", "zh-CN").steps.join(" ")).toContain("opencode.json");
+  });
+
   it("uses localized guide paths and allowlisted URL values", () => {
     expect(troubleshootingAdvice("n8n", "not-found", "zh-CN").guidePath).toBe("zh-cn/guides/n8n-openai-compatible-404/");
     expect(isTroubleshootingClient("codex")).toBe(true);
+    expect(isTroubleshootingClient("opencode")).toBe(true);
     expect(isTroubleshootingClient("other")).toBe(false);
     expect(isTroubleshootingSymptom("not-found")).toBe(true);
     expect(isTroubleshootingSymptom("other")).toBe(false);

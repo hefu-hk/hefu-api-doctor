@@ -13,8 +13,14 @@ function loopbackHostname(hostname: string): boolean {
   return normalized === "localhost" || normalized === "127.0.0.1" || normalized === "::1";
 }
 
+export function stripEndpointSuffix(value: string): string {
+  let out = value.trim().replace(/\/+$/, "");
+  out = out.replace(/\/(?:chat\/completions|responses|messages)$/i, "").replace(/\/+$/, "");
+  return out;
+}
+
 export function normalizeBaseUrl(value: string): string {
-  const trimmed = value.trim().replace(/\/+$/, "");
+  const trimmed = stripEndpointSuffix(value);
   let url: URL;
   try {
     url = new URL(trimmed);
@@ -67,6 +73,8 @@ function requestBody(input: DiagnosticInput): Record<string, unknown> {
 export function validateDiagnosticInput(input: DiagnosticInput): string | null {
   const zh = input.language === "zh-CN";
   if (!input.model.trim()) return zh ? "请选择或输入模型 ID。" : "Select or enter a model ID.";
+  if (/\s/.test(input.model.trim())) return zh ? "模型 ID 不能包含空格，请从模型目录复制完整准确的模型 ID。" : "Model ID cannot contain spaces. Copy the exact ID from the model catalog.";
+  if (input.model.includes("://")) return zh ? "模型 ID 看起来像 URL，请只填模型 ID（Base URL 请填到上方地址栏）。" : "Model ID looks like a URL. Enter only the model ID and put the Base URL in its own field.";
   if (input.connection === "hefu" && !input.accessToken) return zh ? "请先通过合富宝 OAuth 连接。" : "Connect with HeFu OAuth first.";
   if (input.connection === "custom") {
     try {

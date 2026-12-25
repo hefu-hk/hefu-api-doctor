@@ -28,6 +28,10 @@ describe("custom model discovery", () => {
   it("uses safe status errors and rejects nonstandard payloads", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ error: "private detail" }), { status: 401 }));
     await expect(fetchCustomModelIds("https://provider.example/v1", "key")).rejects.toThrow("HTTP 401");
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("forbidden", { status: 403 }));
+    await expect(fetchCustomModelIds("https://provider.example/v1", "key")).rejects.toThrow("HTTP 403");
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("missing", { status: 404 }));
+    await expect(fetchCustomModelIds("https://provider.example/v1", "key")).rejects.toThrow("ends with /v1");
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("not json", { status: 200 }));
     await expect(fetchCustomModelIds("https://provider.example/v1", "key")).rejects.toThrow("standard model list");
   });

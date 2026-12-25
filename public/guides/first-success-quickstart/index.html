@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>First Successful API Call: Claude Code, Codex & OpenCode Quick Start | HeFu API Doctor</title>
+    <meta name="description" content="Reach your first successful AI API call without burning quota on URL, key, model ID or parameter mistakes: minimal configs for Claude Code, Codex, OpenCode and Chat/Responses/Messages." />
+    <link rel="canonical" href="https://hefu.hk/api-doctor/guides/first-success-quickstart/" />
+    <link rel="alternate" hreflang="en" href="https://hefu.hk/api-doctor/guides/first-success-quickstart/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/" />
+    <link rel="alternate" hreflang="x-default" href="https://hefu.hk/api-doctor/guides/first-success-quickstart/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="First Successful API Call: Claude Code, Codex & OpenCode Quick Start | HeFu API Doctor" />
+    <meta property="og:description" content="Reach your first successful AI API call without burning quota on URL, key, model ID or parameter mistakes: minimal configs for Claude Code, Codex, OpenCode and Chat/Responses/Messages." />
+    <meta property="og:url" content="https://hefu.hk/api-doctor/guides/first-success-quickstart/" />
+    <meta property="og:image" content="https://hefu.hk/api-doctor/og-image.png" />
+    <link rel="icon" href="/api-doctor/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/api-doctor/guides/guide.css" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "First successful API call: quick start for Claude Code, Codex and OpenCode", "description": "Reach your first successful AI API call without burning quota on URL, key, model ID or parameter mistakes: minimal configs for Claude Code, Codex, OpenCode and Chat/Responses/Messages.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "en", "mainEntityOfPage": "https://hefu.hk/api-doctor/guides/first-success-quickstart/", "author": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "publisher": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "isAccessibleForFree": true}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does OpenCode fail with 404 or call the wrong model after I add a custom provider?", "acceptedAnswer": {"@type": "Answer", "text": "Two causes are very common: omitting the top-level model field so OpenCode falls back to its built-in default model, or pointing model to an ID that is not listed as a key under provider.<your-provider>.models. Set model explicitly to hefubao/<exact-model-id> and list that exact model ID under models."}}, {"@type": "Question", "name": "Why does Codex return 404 when cURL to /chat/completions works?", "acceptedAnswer": {"@type": "Answer", "text": "Codex custom providers use wire_api = \"responses\" and call /v1/responses. A gateway that only implements Chat Completions returns 404. On HeFu, Codex talks to https://api.hefu.hk/v1 with wire_api = \"responses\", and the platform converts to Chat upstream models automatically when needed."}}, {"@type": "Question", "name": "Can I paste a full endpoint URL like .../v1/chat/completions into the Base URL field?", "acceptedAnswer": {"@type": "Answer", "text": "Do not paste the endpoint suffix into Base URL fields — clients append the protocol path themselves. Set OpenAI Base URL to https://api.hefu.hk/v1 (or https://hefu.hk/v1), and Anthropic/Claude Code Base URL to https://api.hefu.hk or https://hefu.hk without trailing /v1. API Doctor's free preflight and generator also strip pasted generation suffixes automatically."}}, {"@type": "Question", "name": "How do I check my Key and model ID before spending money on a live request?", "acceptedAnswer": {"@type": "Answer", "text": "Call GET https://api.hefu.hk/v1/models with your key: a 200 response confirms the key works and returns the model IDs actually available to you (a 401 means the key is wrong; no model generation runs). You can also run API Doctor's free preflight, or click Load model IDs on a custom endpoint — none of these send a generation request."}}]}]}</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/api-doctor/"><img src="/api-doctor/favicon.svg" alt="" width="30" height="30" /><span>HeFu API Doctor</span></a>
+      <nav class="header-nav" aria-label="Page navigation"><a href="/api-doctor/">Open the tool</a><a class="language-link" href="https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/" hreflang="zh-CN" lang="zh-CN">中文</a></nav>
+    </header>
+    <main>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/api-doctor/">API Doctor</a><span>→</span><span>First-success quick start</span></nav>
+      <article>
+        <header class="article-header">
+          <span class="kicker">Quick start · First successful call</span>
+          <h1>First successful API call: quick start for Claude Code, Codex and OpenCode</h1>
+          <p class="lede">A working first call depends on five small details: Base URL shape, key visibility in the process environment, exact model ID, matching protocol fields and a sensible output budget. Here is the shortest verified path for each client.</p>
+          <div class="article-meta">Updated 2026-12-25 · Vendor disclosure: published by HeFu API Doctor (maintainer tool for the HeFu platform) · Configuration examples verified against public contract without generation requests</div>
+        </header>
+        <div class="quick-answer"><strong>Quick answer</strong><p>Check your Key and exact model ID first with a free GET /v1/models call (200 vs 401), set Base URL to https://api.hefu.hk/v1 (or root domain without /v1 for Anthropic), and copy a client-matched config: Claude Code uses ANTHROPIC_BASE_URL + ANTHROPIC_AUTH_TOKEN, Codex uses wire_api = "responses" with env_key, and OpenCode uses @ai-sdk/openai-compatible plus an explicit top-level model ("provider/model-id") and {env:...} key reference.</p></div>
+
+      <section>
+        <h2>1. Pick the right Base URL and verify Key + model ID for free</h2>
+        <p>Before configuring any client, spend 30 seconds checking three things without running a model generation. Your OpenAI base URL is <code>https://api.hefu.hk/v1</code> (alias <code>https://hefu.hk/v1</code>); Anthropic clients use the root domain without trailing <code>/v1</code>.</p>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:560px"><thead><tr><th>What you configure</th><th>Exact value</th><th>Never put here</th></tr></thead><tbody>
+          <tr><td>OpenAI Chat / Responses Base URL</td><td><code>https://api.hefu.hk/v1</code> (alias <code>https://hefu.hk/v1</code>)</td><td><code>.../v1/chat/completions</code> or <code>.../v1/responses</code></td></tr>
+          <tr><td>Anthropic <code>base_url</code> / <code>ANTHROPIC_BASE_URL</code></td><td><code>https://api.hefu.hk</code> or <code>https://hefu.hk</code></td><td>A trailing <code>/v1</code> or <code>/v1/messages</code></td></tr>
+          <tr><td>Model ID</td><td>Exact ID from <code>GET /v1/models</code> (e.g. <code>glm-5.3-flash</code>)</td><td>Display names with spaces, vendor prefixes not in catalog, or URLs</td></tr>
+        </tbody></table></div>
+        <p><strong>Free model-list check (zero model generation):</strong> this confirms your key works (200) vs wrong key (401), and prints exact model IDs available to you:</p>
+        <pre><code>export HEFU_API_KEY="your-api-key"
+curl -s "https://api.hefu.hk/v1/models" -H "Authorization: Bearer $HEFU_API_KEY"</code></pre>
+        <p>If you plan to call tools, confirm the model lists <code>function_call</code> in <code>features</code> on the <a class="inline-link" href="https://hefu.hk/api/v1/public/models">public catalog</a> (or <code>function_calling</code> under <code>capabilities</code> on authenticated <code>/v1/models</code>). Then run API Doctor's <a class="inline-link" href="/api-doctor/">free preflight</a>, which checks URL/model format and local catalog matches without sending network requests.</p>
+      </section>
+
+      <section>
+        <h2>2. Minimal configs for Claude Code, Codex and OpenCode</h2>
+        <p><strong>Claude Code (Anthropic Messages):</strong> works with Claude and, via platform conversion, non-Claude chat models such as <code>glm-5.3-flash</code> (verified 2026-12-25 for text, tools and SSE). Run in the same shell session before starting Claude Code:</p>
+        <pre><code>export ANTHROPIC_BASE_URL="https://api.hefu.hk"
+export ANTHROPIC_AUTH_TOKEN="your-api-key"
+export ANTHROPIC_MODEL="glm-5.3-flash"</code></pre>
+        <p><strong>Codex CLI (Responses wire API):</strong> save to <code>~/.codex/config.toml</code> and export <code>HEFU_API_KEY</code> in the terminal launching Codex. Codex custom providers use <code>wire_api = "responses"</code> — HeFu converts to Chat upstream models where needed:</p>
+        <pre><code>model = "glm-5.3-flash"
+model_provider = "hefu"
+
+[model_providers.hefu]
+name = "HeFu AI"
+base_url = "https://api.hefu.hk/v1"
+wire_api = "responses"
+env_key = "HEFU_API_KEY"</code></pre>
+        <p><strong>OpenCode (Chat Completions via <code>@ai-sdk/openai-compatible</code>):</strong> save to <code>~/.config/opencode/opencode.json</code> (or merge into existing config), export <code>HEFU_API_KEY</code> in the shell, and launch <code>opencode</code> from that shell:</p>
+        <pre><code>{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "hefubao/glm-5.3-flash",
+  "provider": {
+    "hefubao": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "HeFu AI",
+      "options": {
+        "baseURL": "https://api.hefu.hk/v1",
+        "apiKey": "{env:HEFU_API_KEY}"
+      },
+      "models": {
+        "glm-5.3-flash": {}
+      }
+    }
+  }
+}</code></pre>
+        <div class="note"><strong>Two OpenCode first-run traps avoided above:</strong> (1) top-level <code>model</code> is set to <code>hefubao/glm-5.3-flash</code> — without it OpenCode falls back to its built-in default model; (2) <code>apiKey</code> uses <code>{env:HEFU_API_KEY}</code> so no secret is written into the JSON file. OpenCode's custom provider talks to <code>/chat/completions</code> through the OpenAI-compatible adapter.</div>
+        <p>Generate your own client values without typing URLs by hand in API Doctor: <a class="inline-link" href="/api-doctor/?config_client=claude-code">Claude Code config</a> · <a class="inline-link" href="/api-doctor/?config_client=codex">Codex config</a> · <a class="inline-link" href="/api-doctor/?config_client=opencode">OpenCode config</a> (or test an OpenAI-compatible provider ID you already run with your own API key via Custom endpoint).</p>
+      </section>
+
+      <section>
+        <h2>3. Minimal raw HTTP examples for the three protocols</h2>
+        <p><strong>OpenAI Chat Completions</strong> (response has <code>choices[].message.content</code>):</p>
+        <pre><code>curl "https://api.hefu.hk/v1/chat/completions" -H "Authorization: Bearer $HEFU_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","messages":[{"role":"user","content":"Reply OK"}],"max_tokens":256}'</code></pre>
+        <p><strong>OpenAI Responses</strong> (response object has <code>output</code> items with <code>output_text</code> or <code>function_call</code>; keep <code>max_output_tokens</code> ≥ 16):</p>
+        <pre><code>curl "https://api.hefu.hk/v1/responses" -H "Authorization: Bearer $HEFU_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","input":"Reply OK","max_output_tokens":256}'</code></pre>
+        <p><strong>Anthropic Messages</strong> (response has <code>content</code> blocks and <code>stop_reason</code>; <code>x-api-key</code> and Bearer both work, <code>max_tokens</code> can be omitted to use the default budget, <code>anthropic-version</code> optional but recommended):</p>
+        <pre><code>curl "https://api.hefu.hk/v1/messages" -H "x-api-key: $HEFU_API_KEY" -H "anthropic-version: 2023-06-01" -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","messages":[{"role":"user","content":"Reply OK"}]}'</code></pre>
+      </section>
+
+      <section>
+        <h2>4. First-failure cheat sheet: symptom → cause → fix</h2>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:640px"><thead><tr><th>First failure you see</th><th>Likely first-failure cause</th><th>Fast fix and API Doctor entry</th></tr></thead><tbody>
+          <tr><td>HTTP 401</td><td>Key wrong, expired, revoked, or env var not exported in the shell that launched the client</td><td>Run free <code>GET /v1/models</code> in the same shell. Re-export the exact variable named in <code>env_key</code> / <code>ANTHROPIC_AUTH_TOKEN</code> / <code>{env:...}</code> and restart the client</td></tr>
+          <tr><td>HTTP 403</td><td>Key valid but lacks model permission (OAuth scope, app model pool or account rule)</td><td>Changing Base URL never grants permission. Use an authorized model or check console permissions</td></tr>
+          <tr><td>HTTP 404 on model path</td><td>Base URL pasted with endpoint tail (doubled <code>/chat/completions</code>), missing <code>/v1</code>, or endpoint path not offered</td><td>Set clean base URL ending in <code>/v1</code>. In API Doctor <a class="inline-link" href="/api-doctor/">preflight</a> auto-normalizes pasted tails</td></tr>
+          <tr><td>404 in Codex while Chat works</td><td>Provider lacks <code>/responses</code> or wrong <code>base_url</code> in Codex TOML</td><td>Use HeFu <code>https://api.hefu.hk/v1</code> with <code>wire_api = "responses"</code>. See <a class="inline-link" href="/api-doctor/?client=codex&amp;symptom=not-found">Codex 404 checklist</a></td></tr>
+          <tr><td>400 mentioning capability / tools</td><td>Model does not advertise tool capability (e.g. a text-only model given <code>tools</code>) or unsupported parameter value</td><td>HeFu returns <code>code=capability_not_supported</code> (<code>param=tools</code>) without charging. Pick a model with <code>function_call</code> or remove unsupported fields; do not silently retry unchanged</td></tr>
+          <tr><td>HTTP 200 but empty text / <code>finish_reason=length</code> / <code>incomplete</code></td><td>Reasoning consumed the whole output budget before visible text (tiny <code>max_tokens</code> or <code>max_output_tokens</code>)</td><td>This is budget exhaustion, not an API outage. Raise output budget explicitly and do not auto-retry identical parameters in loops</td></tr>
+          <tr><td>Browser network/CORS failure</td><td>Endpoint does not allow browser CORS, or non-loopback HTTP</td><td>Browser tools require CORS and HTTPS for public hosts. CLI/SDK tools running locally are not bound by browser CORS</td></tr>
+        </tbody></table></div>
+        <div class="cta">
+          <div><h2>Validate before your first paid call</h2><p>Use the free preflight or load model IDs without generation. One live check runs only after you explicitly confirm the cost.</p></div>
+          <div class="cta-actions"><a class="button primary" href="/api-doctor/">Open API Doctor</a><a class="button secondary" href="https://hefu.hk/dashboard/keys?utm_source=api-doctor&utm_medium=guide&utm_campaign=first-success-quickstart">Get API key</a><a class="button secondary" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=first-success-quickstart">Live model catalog</a></div>
+        </div>
+      </section>
+
+        <section class="faq">
+          <h2>Common questions</h2>
+          <details><summary>Why does OpenCode fail with 404 or call the wrong model after I add a custom provider?</summary><p>Two causes are very common: omitting the top-level model field so OpenCode falls back to its built-in default model, or pointing model to an ID that is not listed as a key under provider.<your-provider>.models. Set model explicitly to hefubao/<exact-model-id> and list that exact model ID under models.</p></details><details><summary>Why does Codex return 404 when cURL to /chat/completions works?</summary><p>Codex custom providers use wire_api = "responses" and call /v1/responses. A gateway that only implements Chat Completions returns 404. On HeFu, Codex talks to https://api.hefu.hk/v1 with wire_api = "responses", and the platform converts to Chat upstream models automatically when needed.</p></details><details><summary>Can I paste a full endpoint URL like .../v1/chat/completions into the Base URL field?</summary><p>Do not paste the endpoint suffix into Base URL fields — clients append the protocol path themselves. Set OpenAI Base URL to https://api.hefu.hk/v1 (or https://hefu.hk/v1), and Anthropic/Claude Code Base URL to https://api.hefu.hk or https://hefu.hk without trailing /v1. API Doctor's free preflight and generator also strip pasted generation suffixes automatically.</p></details><details><summary>How do I check my Key and model ID before spending money on a live request?</summary><p>Call GET https://api.hefu.hk/v1/models with your key: a 200 response confirms the key works and returns the model IDs actually available to you (a 401 means the key is wrong; no model generation runs). You can also run API Doctor's free preflight, or click Load model IDs on a custom endpoint — none of these send a generation request.</p></details>
+        </section>
+        <section class="sources">
+          <h2>Sources and further reading</h2>
+          <ul>
+            <li><a href="https://hefu.hk/docs#docs-protocols">HeFu official API docs — Three-protocol interoperability</a> and <a href="https://hefu.hk/openapi.yaml">public OpenAPI specification</a></li>
+            <li><a href="https://opencode.ai/docs/">OpenCode documentation</a> (<code>@ai-sdk/openai-compatible</code> custom provider and <code>{env:VAR}</code> key substitution) · <a href="https://developers.openai.com/codex/config-reference">Codex configuration reference</a></li>
+            <li><a href="/api-doctor/guides/three-protocol-conversion/">Three-protocol conversion guide</a> · <a href="/api-doctor/guides/ai-api-gateway-pricing-comparison/">AI API gateway pricing compared</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <footer><span>© 2026 HeFu API Doctor · Open-source, privacy-first diagnostics</span><span><a href="https://github.com/hefu-hk/hefu-api-doctor">GitHub</a> · <a href="/api-doctor/">Client configuration generator</a></span></footer>
+  </body>
+</html>

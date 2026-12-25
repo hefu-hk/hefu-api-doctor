@@ -28,6 +28,9 @@ describe("diagnostic input", () => {
   it("requires HTTPS for public endpoints but allows local development", () => {
     expect(() => normalizeBaseUrl("http://example.com/v1")).toThrow("HTTPS");
     expect(normalizeBaseUrl("http://127.0.0.1:8000/v1")).toBe("http://127.0.0.1:8000/v1");
+    expect(normalizeBaseUrl("https://api.hefu.hk/v1/chat/completions/")).toBe("https://api.hefu.hk/v1");
+    expect(normalizeBaseUrl("https://api.hefu.hk/v1/responses")).toBe("https://api.hefu.hk/v1");
+    expect(normalizeBaseUrl("https://api.hefu.hk/v1/messages")).toBe("https://api.hefu.hk/v1");
     expect(normalizeBaseUrl("http://[::1]:11434/v1")).toBe("http://[::1]:11434/v1");
     expect(isLoopbackBaseUrl("http://[::1]:11434/v1")).toBe(true);
   });
@@ -36,6 +39,12 @@ describe("diagnostic input", () => {
     expect(validateDiagnosticInput({ ...input(), accessToken: "" })).toContain("OAuth");
     expect(validateDiagnosticInput({ connection: "custom", protocol: "chat", model: "m", baseUrl: "https://example.com/v1", apiKey: "" })).toContain("API key");
     expect(validateDiagnosticInput({ connection: "custom", protocol: "chat", model: "m", baseUrl: "http://localhost:11434/v1", apiKey: "" })).toBeNull();
+  });
+
+  it("rejects model IDs containing whitespace or URLs before any network call", () => {
+    const custom = { connection: "custom" as const, protocol: "chat" as const, model: "bad model", baseUrl: "https://example.com/v1", apiKey: "k" };
+    expect(validateDiagnosticInput(custom)).toContain("spaces");
+    expect(validateDiagnosticInput({ ...custom, model: "https://example.com/v1" })).toContain("URL");
   });
 
   it("supports custom Chat, Responses and Anthropic checks", () => {

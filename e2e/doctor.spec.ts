@@ -100,7 +100,7 @@ test("publishes answer-ready content and discovery metadata", async ({ page }) =
   const sitemap = await page.request.get(new URL("sitemap.xml", page.url()).toString());
   expect(sitemap.ok()).toBe(true);
   const sitemapText = await sitemap.text();
-  expect(sitemapText.match(/<loc>/g)).toHaveLength(9);
+  expect(sitemapText.match(/<loc>/g)).toHaveLength(11);
   expect(sitemapText).toContain("zh-cn/guides/codex-responses-404/");
   expect(sitemapText).toContain("zh-cn/guides/n8n-openai-compatible-404/");
   expect(sitemapText).toContain("zh-cn/guides/ai-api-gateway-pricing-comparison/");
@@ -148,6 +148,8 @@ test("publishes crawlable bilingual client guides with matching metadata", async
     { path: "zh-cn/guides/n8n-openai-compatible-404/index.html", lang: "zh-CN", heading: "HTTP Request 成功，但 n8n 模型节点返回 404", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/n8n-openai-compatible-404/", faqCount: 3},
     { path: "guides/three-protocol-conversion/index.html", lang: "en", heading: "Chat, Responses and Anthropic Messages: one API, three protocols", canonical: "https://hefu.hk/api-doctor/guides/three-protocol-conversion/", faqCount: 5 },
     { path: "zh-cn/guides/three-protocol-conversion/index.html", lang: "zh-CN", heading: "三种协议自动转换实测：Chat、Responses 与 Anthropic Messages 怎么配", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/", faqCount: 5 },
+    { path: "guides/first-success-quickstart/index.html", lang: "en", heading: "First successful API call: quick start for Claude Code, Codex and OpenCode", canonical: "https://hefu.hk/api-doctor/guides/first-success-quickstart/", faqCount: 4 },
+    { path: "zh-cn/guides/first-success-quickstart/index.html", lang: "zh-CN", heading: "首次调用成功快速开始：Claude Code、Codex 与 OpenCode 最小接入指南", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/", faqCount: 4 },
   ];
   for (const guide of guides) {
     await page.goto(`./${guide.path}`);
@@ -172,6 +174,54 @@ test("guide CTA preselects only allowlisted troubleshooting values", async ({ pa
   await expect(page.getByRole("combobox", { name: "What are you seeing?" })).toHaveValue("not-found");
   expect(page.url()).not.toContain("base_url");
   expect(page.url()).not.toContain("api_key");
+});
+
+test("preselects OpenCode config via allowlisted URL param and emits env-referenced config", async ({ page }) => {
+  await page.goto("./?config_client=opencode");
+  await expect(page.getByRole("tab", { name: "Client configuration" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("combobox", { name: "Client", exact: true })).toHaveValue("opencode");
+  await page.getByLabel("Model ID", { exact: true }).fill("glm-5.3-flash");
+  const preText = await page.locator("#configure-panel pre code").innerText();
+  const parsed = JSON.parse(preText);
+  expect(parsed.model).toBe("hefubao/glm-5.3-flash");
+  expect(parsed.provider.hefubao.options.apiKey).toBe("{env:HEFU_API_KEY}");
+  expect(page.url()).not.toContain("api_key");
+
+  await page.goto("./?config_client=evil-not-allowed");
+  await expect(page.getByRole("tab", { name: "API diagnostics" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("free preflight normalizes pasted endpoint suffix and flags model absent from loaded catalog", async ({ page }) => {
+  await page.route("https://provider.example/v1/models", async (route) => {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [{ id: "listed-model" }] }) });
+  });
+  await page.goto("./");
+  await selectCustom(page);
+  await page.getByLabel("Base URL").fill("https://provider.example/v1/chat/completions/");
+  await page.getByLabel("API key", { exact: true }).fill("mock-key");
+  await page.getByRole("button", { name: "Load model IDs" }).click();
+  await expect(page.getByText(/1 .*model/i).first()).toBeVisible();
+
+  await page.getByLabel("Model", { exact: true }).fill("typo-model");
+  await page.getByRole("button", { name: "Run free preflight" }).click();
+  await expect(page.locator('[role="status"], .notice').filter({ hasText: /GET \/models/ }).first()).toBeVisible();
+
+  await page.getByLabel("Model", { exact: true }).fill("listed-model");
+  await page.getByRole("button", { name: "Run free preflight" }).click();
+  await expect(page.locator(".notice").filter({ hasText: "Base URL normalized to" })).toBeVisible();
+  await expect(page.getByLabel("Base URL")).toHaveValue("https://provider.example/v1");
+});
+
+test("troubleshoots OpenCode locally without network calls and jumps to preselected config", async ({ page }) => {
+  let externalCalls = 0;
+  page.on("request", (req) => { if (req.url().includes("/v1/")) externalCalls += 1; });
+  await page.goto("./?client=opencode&symptom=not-found");
+  await expect(page.getByRole("tab", { name: "Troubleshoot an error" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".advice-card h3")).toHaveText("OpenCode returns 404 or model not found");
+  await page.getByRole("button", { name: "Generate client setup" }).click();
+  await expect(page.getByRole("tab", { name: "Client configuration" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("combobox", { name: "Client", exact: true })).toHaveValue("opencode");
+  expect(externalCalls).toBe(0);
 });
 
 test("custom endpoint check sends one request and exports a credential-free report", async ({ page }) => {

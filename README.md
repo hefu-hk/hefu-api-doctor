@@ -20,7 +20,7 @@ Built for developers and teams who run more than one model or provider: agent an
 - Runs one explicitly confirmed live request for OpenAI Chat Completions, OpenAI Responses or Anthropic Messages on HeFu.
 - Supports Chat Completions, Responses and Anthropic Messages checks for custom OpenAI-compatible endpoints, including keyless localhost servers such as Ollama.
 - Limits HeFu protocol choices to the capabilities advertised by the authorized model metadata.
-- Generates configuration for Codex CLI, n8n, Claude Code, Cline, cURL, Python and Node.js.
+- Generates configuration for Codex CLI, OpenCode, n8n, Claude Code, Cline, cURL, Python and Node.js.
 - Provides no-request Codex and n8n troubleshooting checklists for 404, authentication, rate-limit and client-only failures.
 - Carries a verified model and protocol into the configuration generator without copying OAuth tokens or custom API keys.
 - Exports a safe JSON report without credentials, endpoint URLs, prompts, model output or raw provider error messages.
@@ -31,11 +31,12 @@ The software is open source. Model API usage is not necessarily free: every live
 
 ### Troubleshoot a client without a request
 
-1. Open **Troubleshoot an error** and select Codex CLI or n8n.
+1. Open **Troubleshoot an error** and select Codex CLI, OpenCode or n8n.
 2. Choose the observed symptom to get a focused checklist. No endpoint, model ID, credential or network request is required.
 3. Open the full bilingual guide or generate the matching client setup:
 
    - [Codex custom provider 404: Responses API checklist](https://hefu.hk/api-doctor/guides/codex-responses-404/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/codex-responses-404/)
+   - [First successful call quick start (Claude Code, Codex, OpenCode)](https://hefu.hk/api-doctor/guides/first-success-quickstart/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/)
    - [n8n OpenAI-compatible model node 404 checklist](https://hefu.hk/api-doctor/guides/n8n-openai-compatible-404/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/n8n-openai-compatible-404/)
    - [Three-protocol conversion guide: Chat, Responses and Anthropic Messages](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/)
 
@@ -61,7 +62,7 @@ Custom endpoints must permit browser CORS. Public endpoints require HTTPS; HTTP 
 
 ## Client integrations
 
-Generated configurations cover Codex CLI, Claude Code, Cline, n8n, cURL, Python and Node.js. Any OpenAI-compatible client — Cherry Studio, Chatbox, NextChat, LobeChat, Open WebUI, Continue, Roo Code and similar tools — can be pointed at the same verified settings: provider base URL, one API key and the exact model ID. Anything beyond a minimal non-streaming text request — streaming, tool calling, structured output, multimodal — depends on the specific model and client and must be validated in your own integration. API Doctor exists to catch endpoint and model-ID mistakes before you burn quota in a client. Minimal runnable request shapes for each protocol live in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md); platform capabilities for SaaS teams (OAuth/ext, subaccounts, end-user keys) live in the [HeFu API docs](https://hefu.hk/docs). For a complete open-source SaaS example combining OAuth login with shared-wallet ext billing on the server side, see the [DramaStudio integration case](https://github.com/hefu-hk/dramastudio/blob/main/docs/hefu-app-integration-case.md) ([中文](https://github.com/hefu-hk/dramastudio/blob/main/docs/hefu-app-integration-case.zh-CN.md)).
+Generated configurations cover Codex CLI, OpenCode, Claude Code, Cline, n8n, cURL, Python and Node.js. Any OpenAI-compatible client — Cherry Studio, Chatbox, NextChat, LobeChat, Open WebUI, Continue, Roo Code and similar tools — can be pointed at the same verified settings: provider base URL, one API key and the exact model ID. Anything beyond a minimal non-streaming text request — streaming, tool calling, structured output, multimodal — depends on the specific model and client and must be validated in your own integration. API Doctor exists to catch endpoint and model-ID mistakes before you burn quota in a client. Minimal runnable request shapes for each protocol live in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md); platform capabilities for SaaS teams (OAuth/ext, subaccounts, end-user keys) live in the [HeFu API docs](https://hefu.hk/docs). For a complete open-source SaaS example combining OAuth login with shared-wallet ext billing on the server side, see the [DramaStudio integration case](https://github.com/hefu-hk/dramastudio/blob/main/docs/hefu-app-integration-case.md) ([中文](https://github.com/hefu-hk/dramastudio/blob/main/docs/hefu-app-integration-case.zh-CN.md)).
 
 Production-tested scope (2026-12-20): the HeFu platform's acceptance suite passed 15/15 on HK (two rounds) and 15/15 on CN (`glm-5.3`) for model discovery, OpenAI Chat/Responses and Anthropic Messages streaming and tool-call loops, OAuth PKCE and the ext API. Protocol-level client coverage — Codex, Claude Code, Cline, Roo Code, OpenHands, Goose, LibreChat, LangChain, LlamaIndex, n8n and others — with explicit boundaries is listed in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md). This is a protocol-level production test, not a claim that every client version, GUI flow or advanced feature is compatible.
 

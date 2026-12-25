@@ -11,7 +11,7 @@ Who it's for: developers and teams running multiple models or providers — agen
 - Discovers model IDs from HeFu OAuth or a custom OpenAI-compatible endpoint.
 - Checks OpenAI Chat Completions, OpenAI Responses and Anthropic Messages through HeFu OAuth.
 - Checks Chat Completions, Responses and Anthropic Messages on custom OpenAI-compatible endpoints, including keyless localhost servers such as Ollama.
-- Generates starting configurations for Codex CLI, n8n, Claude Code, Cline, cURL, Python and Node.js.
+- Generates starting configurations for Codex CLI, OpenCode, n8n, Claude Code, Cline, cURL, Python and Node.js.
 - Provides no-request troubleshooting checklists for Codex and n8n configuration, authentication, rate-limit and client-only failures.
 - Exports diagnostic reports without credentials, endpoint URLs, prompts or model outputs.
 
@@ -52,6 +52,7 @@ Protocol-level production tests on the HeFu platform (2026-12-20): model discove
 - [HeFu Console](https://hefu.hk/dashboard)
 - [AI API gateway pricing compared (Dec 2026 verified rates & fees)](https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/)
 - [Three-protocol conversion guide (tested Dec 25)](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) · [三协议互转指南](https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/)
+- [First successful call quick start: Claude Code, Codex, OpenCode](https://hefu.hk/api-doctor/guides/first-success-quickstart/) · [首次成功快速开始](https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/)
 - [Client integration examples](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/INTEGRATIONS.md)
 - [Validation record](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/VALIDATION.md)
 - [Apache-2.0 license](https://github.com/hefu-hk/hefu-api-doctor/blob/main/LICENSE)

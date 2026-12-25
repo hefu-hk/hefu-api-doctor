@@ -142,6 +142,7 @@ These clients accept a custom OpenAI-compatible provider. Point each field at th
 | Client | Base URL field | Key field | Model field |
 |---|---|---|---|
 | Codex CLI | `base_url` (`~/.codex/config.toml`) | `env_key` | `model` |
+| OpenCode | `provider.<key>.options.baseURL` (`opencode.json`) | `provider.<key>.options.apiKey`（如 `{env:HEFU_API_KEY}`） | 顶层 `model`（`"<provider>/<model-id>"`）+ `models` 键 |
 | Claude Code | `ANTHROPIC_BASE_URL` | `ANTHROPIC_AUTH_TOKEN` | `ANTHROPIC_MODEL` |
 | Cline | OpenAI-compatible → `openAiBaseUrl` | `openAiApiKey` | `openAiModelId` |
 | Continue | provider `baseUrl` | `apiKey` | `model` |

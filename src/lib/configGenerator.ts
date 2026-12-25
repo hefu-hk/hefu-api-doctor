@@ -1,7 +1,9 @@
 import { doctorConfig } from "../config";
 import type { ConnectionKind, Protocol } from "../types";
 
-export type ClientTarget = "curl" | "python" | "nodejs" | "codex" | "claude-code" | "cline" | "n8n";
+import { stripEndpointSuffix } from "./diagnostics";
+
+export type ClientTarget = "curl" | "python" | "nodejs" | "codex" | "claude-code" | "cline" | "n8n" | "opencode";
 
 export interface ConfigInput {
   target: ClientTarget;
@@ -14,14 +16,14 @@ export interface ConfigInput {
 export function effectiveClientProtocol(target: ClientTarget, requested: Protocol): Protocol {
   if (target === "codex") return "responses";
   if (target === "claude-code") return "anthropic";
-  if (target === "cline") return "chat";
+  if (target === "cline" || target === "opencode") return "chat";
   if (target === "n8n" && requested === "anthropic") return "chat";
   return requested;
 }
 
 function baseUrl(input: ConfigInput): string {
   return input.connection === "custom"
-    ? (input.customBaseUrl || "https://provider.example/v1").replace(/\/+$/, "")
+    ? stripEndpointSuffix(input.customBaseUrl || "https://provider.example/v1")
     : `${doctorConfig.hefuBaseUrl}/v1`;
 }
 
@@ -42,6 +44,22 @@ export function generateClientConfig(input: ConfigInput): string {
   }
   if (input.target === "claude-code") {
     return `export ANTHROPIC_BASE_URL="${root}"\nexport ANTHROPIC_AUTH_TOKEN="$${key}"\nexport ANTHROPIC_MODEL="${model}"`;
+  }
+  if (input.target === "opencode") {
+    const provider = input.connection === "hefu" ? "hefubao" : "custom";
+    const name = input.connection === "hefu" ? "HeFu AI" : "Custom OpenAI-compatible";
+    return JSON.stringify({
+      $schema: "https://opencode.ai/config.json",
+      model: `${provider}/${model}`,
+      provider: {
+        [provider]: {
+          npm: "@ai-sdk/openai-compatible",
+          name,
+          options: { baseURL: base, apiKey: `{env:${key}}` },
+          models: { [model]: {} },
+        },
+      },
+    }, null, 2);
   }
   if (input.target === "cline") {
     return JSON.stringify({ apiProvider: "openai", openAiBaseUrl: base, openAiApiKey: `<${key}>`, openAiModelId: model }, null, 2);

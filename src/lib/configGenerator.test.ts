@@ -27,6 +27,26 @@ describe("client configuration", () => {
     expect(value).toContain('base_url = "http://localhost:11434/v1"');
   });
 
+  it("generates OpenCode JSON config with default model and env key reference", () => {
+    const value = generateClientConfig({ target: "opencode", protocol: "responses", model: "glm-5.3-flash", connection: "hefu" });
+    const parsed = JSON.parse(value);
+    expect(parsed.model).toBe("hefubao/glm-5.3-flash");
+    expect(parsed.provider.hefubao.npm).toBe("@ai-sdk/openai-compatible");
+    expect(parsed.provider.hefubao.options.baseURL.endsWith("/v1")).toBe(true);
+    const customParsed = JSON.parse(generateClientConfig({ target: "opencode", protocol: "chat", model: "m1", connection: "custom", customBaseUrl: "https://provider.example/v1" }));
+    expect(customParsed.provider.custom.options.baseURL).toBe("https://provider.example/v1");
+    expect(parsed.provider.hefubao.options.apiKey).toBe("{env:HEFU_API_KEY}");
+    expect(parsed.provider.hefubao.models["glm-5.3-flash"]).toEqual({});
+    expect(value).not.toContain("access_token");
+    expect(effectiveClientProtocol("opencode", "responses")).toBe("chat");
+  });
+
+  it("strips pasted generation endpoint suffixes from custom base URLs in configs", () => {
+    const value = generateClientConfig({ target: "codex", protocol: "responses", model: "m", connection: "custom", customBaseUrl: "https://custom.example/v1/chat/completions/" });
+    expect(value).toContain('base_url = "https://custom.example/v1"');
+    expect(value).not.toContain("chat/completions/");
+  });
+
   it("uses the Anthropic root URL for Claude Code", () => {
     const value = generateClientConfig({ target: "claude-code", protocol: "anthropic", model: "model-b", connection: "hefu" });
     expect(value).toContain("ANTHROPIC_BASE_URL");

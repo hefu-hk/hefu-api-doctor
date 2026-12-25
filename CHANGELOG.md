@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-25
+
+- Add OpenCode client configuration generator (`opencode.json` using `@ai-sdk/openai-compatible`, explicit top-level `model` as `provider/model-id` to avoid fallback to OpenCode's built-in default model, and `{env:VAR}` key references without inline secrets) plus bilingual OpenCode troubleshooting checklists (`?client=opencode` preselection) and guide links.
+- Improve no-network free preflight: strip pasted generation endpoint suffixes (`/chat/completions`, `/responses`, `/messages`) from Base URLs and write the cleaned URL back, reject whitespace/URL-shaped model IDs before network calls, and flag typed model IDs absent from an already-loaded `/models` catalog.
+- Give specific 401 (key rejected) / 403 (permission) / 404 (Base URL path) messages for custom model-list loading, all without model generation requests.
+- Add bilingual static quick-start guide (`guides/first-success-quickstart/` and Chinese counterpart) with free `GET /v1/models` verification, minimal Claude Code/Codex/OpenCode and three-protocol examples, and a first-failure cheat sheet; add allowlisted `config_client` URL parameter to preselect the config generator and link the new guide from sitemap (11 URLs), `llms.txt`, `index.md` and README.
+
 ## 0.5.1 — 2026-12-25
 
 - Align three-protocol conversion guide and integration docs with HeFu's official `/docs#docs-protocols` contract (version `2fe68a26`): HK recommended `https://api.hefu.hk/v1` with `https://hefu.hk/v1` equivalent alias, Anthropic Base URL without trailing `/v1`, `api_mode` (native/display preference) vs OAuth `api_modes` (platform-allowed client protocols) semantics, and Anthropic 400 errors now including `code`/`param` fields (`capability_not_supported`, `tools`).
