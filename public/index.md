@@ -10,7 +10,7 @@ Who it's for: developers and teams running multiple models or providers — agen
 
 - Discovers model IDs from HeFu OAuth or a custom OpenAI-compatible endpoint.
 - Checks OpenAI Chat Completions, OpenAI Responses and Anthropic Messages through HeFu OAuth.
-- Checks Chat Completions and Responses on custom OpenAI-compatible endpoints, including keyless localhost servers such as Ollama.
+- Checks Chat Completions, Responses and Anthropic Messages on custom OpenAI-compatible endpoints, including keyless localhost servers such as Ollama.
 - Generates starting configurations for Codex CLI, n8n, Claude Code, Cline, cURL, Python and Node.js.
 - Provides no-request troubleshooting checklists for Codex and n8n configuration, authentication, rate-limit and client-only failures.
 - Exports diagnostic reports without credentials, endpoint URLs, prompts or model outputs.

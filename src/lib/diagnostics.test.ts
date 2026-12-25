@@ -38,10 +38,11 @@ describe("diagnostic input", () => {
     expect(validateDiagnosticInput({ connection: "custom", protocol: "chat", model: "m", baseUrl: "http://localhost:11434/v1", apiKey: "" })).toBeNull();
   });
 
-  it("supports custom Responses but not custom Anthropic checks", () => {
+  it("supports custom Chat, Responses and Anthropic checks", () => {
     const custom = { connection: "custom" as const, model: "m", baseUrl: "https://example.com/v1", apiKey: "k" };
+    expect(validateDiagnosticInput({ ...custom, protocol: "chat" })).toBeNull();
     expect(validateDiagnosticInput({ ...custom, protocol: "responses" })).toBeNull();
-    expect(validateDiagnosticInput({ ...custom, protocol: "anthropic" })).toContain("Chat Completions and Responses");
+    expect(validateDiagnosticInput({ ...custom, protocol: "anthropic" })).toBeNull();
   });
 
   it("localizes preflight validation", () => {
@@ -128,6 +129,19 @@ describe("safe diagnostics", () => {
     const result = await pending;
     expect(result.error_code).toBe("timeout");
     expect(result.recommendation).toContain("billing stopped");
+  });
+
+  it("sends compatible auth headers and validates shape for custom Anthropic checks", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ type: "message", content: [{ type: "text", text: "OK" }], stop_reason: "end_turn" }), { status: 200 }));
+    const result = await runDiagnostic({ connection: "custom", protocol: "anthropic", model: "claude-test", baseUrl: "https://provider.example/v1", apiKey: "secret-key" });
+    expect(result.status).toBe("passed");
+    expect(String(fetchMock.mock.calls[0][0])).toBe("https://provider.example/v1/messages");
+    const headers = new Headers(fetchMock.mock.calls[0][1]?.headers);
+    expect(headers.get("x-api-key")).toBe("secret-key");
+    expect(headers.get("authorization")).toBe("Bearer secret-key");
+    expect(headers.get("anthropic-version")).toBe("2023-06-01");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.max_tokens).toBe(32);
   });
 
   it("omits the Authorization header for keyless local endpoints", async () => {

@@ -74,7 +74,7 @@ export default function App() {
   const selectedModelInfo = availableModels.find((item) => item.id === activeModel);
   const estimatedCost = estimateTestCost(selectedModelInfo);
   const allowedProtocols = useMemo<Protocol[]>(() => {
-    if (connection === "custom") return ["chat", "responses"];
+    if (connection === "custom") return ["chat", "responses", "anthropic"];
     if (selectedModelInfo) return modelProtocols(selectedModelInfo);
     return ["chat", "responses", "anthropic"];
   }, [connection, selectedModelInfo]);

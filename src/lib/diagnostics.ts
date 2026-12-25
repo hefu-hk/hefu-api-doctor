@@ -81,9 +81,6 @@ export function validateDiagnosticInput(input: DiagnosticInput): string | null {
     if (!isLoopbackBaseUrl(input.baseUrl || "") && !input.apiKey?.trim()) {
       return zh ? "请输入此公网端点的 API Key。" : "Enter the API key for this public endpoint.";
     }
-    if (!["chat", "responses"].includes(input.protocol)) {
-      return zh ? "自定义端点目前支持 Chat Completions 和 Responses 检查。" : "Custom endpoints currently support Chat Completions and Responses checks.";
-    }
   }
   return null;
 }
@@ -250,8 +247,12 @@ export async function runDiagnostic(input: DiagnosticInput): Promise<DiagnosticR
       "Content-Type": "application/json",
       Accept: "application/json",
     };
-    if (input.connection === "hefu") headers.Authorization = `Bearer ${input.accessToken}`;
-    else if (input.apiKey?.trim()) headers.Authorization = `Bearer ${input.apiKey.trim()}`;
+    if (input.connection === "hefu") {
+      headers.Authorization = `Bearer ${input.accessToken}`;
+    } else if (input.apiKey?.trim()) {
+      headers.Authorization = `Bearer ${input.apiKey.trim()}`;
+      if (input.protocol === "anthropic") headers["x-api-key"] = input.apiKey.trim();
+    }
     if (input.protocol === "anthropic") headers["anthropic-version"] = "2023-06-01";
     const response = await fetch(endpoint(input), {
       method: "POST",

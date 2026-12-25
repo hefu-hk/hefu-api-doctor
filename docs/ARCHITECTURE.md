@@ -53,7 +53,7 @@ The main platform may perform its documented routing and failover inside its own
 
 ## Current limitations
 
-- Text-only, one protocol per click; custom endpoints support Chat Completions and Responses.
+- Text-only, one protocol per click; custom endpoints support Chat Completions, Responses and Anthropic Messages.
 - No quality score, streaming test, multimodal test or production SLA claim.
 - Browser storage is not used for long-lived login convenience by design.
 - A valid response shape does not prove that every model parameter or business workload is supported.

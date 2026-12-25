@@ -202,6 +202,28 @@ test("custom endpoint check sends one request and exports a credential-free repo
   expect(JSON.parse(content).status).toBe("passed");
 });
 
+test("checks custom Anthropic Messages endpoint with one request and safe report", async ({ page }) => {
+  let calls = 0;
+  await page.route("https://provider.example/v1/messages", async (route) => {
+    calls += 1;
+    const headers = route.request().headers();
+    expect(headers["x-api-key"]).toBe("test-custom-anthropic-key");
+    expect(headers["authorization"]).toBe("Bearer test-custom-anthropic-key");
+    expect(headers["anthropic-version"]).toBe("2023-06-01");
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ type: "message", role: "assistant", content: [{ type: "text", text: "OK" }], stop_reason: "end_turn" }) });
+  });
+  await page.goto("./");
+  await selectCustom(page);
+  await page.getByLabel("Base URL").fill("https://provider.example/v1");
+  await page.getByLabel("API key", { exact: true }).fill("test-custom-anthropic-key");
+  await page.getByLabel("Model", { exact: true }).fill("claude-test");
+  await page.locator("select").filter({ has: page.locator('option[value="anthropic"]') }).first().selectOption("anthropic");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Run one live check" }).click();
+  await expect(page.locator(".result-status")).toHaveText("PASSED");
+  expect(calls).toBe(1);
+});
+
 test("discovers local models, preflights without generation and checks Responses", async ({ page }) => {
   let modelListCalls = 0;
   let generationCalls = 0;

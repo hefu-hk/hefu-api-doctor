@@ -18,7 +18,7 @@ Built for developers and teams who run more than one model or provider: agent an
 - Discovers public model IDs through HeFu OAuth or an explicit custom-endpoint `GET /models` request.
 - Validates required fields and advertised model capabilities without sending a network or generation request.
 - Runs one explicitly confirmed live request for OpenAI Chat Completions, OpenAI Responses or Anthropic Messages on HeFu.
-- Supports Chat Completions and Responses checks for custom OpenAI-compatible endpoints, including keyless localhost servers such as Ollama.
+- Supports Chat Completions, Responses and Anthropic Messages checks for custom OpenAI-compatible endpoints, including keyless localhost servers such as Ollama.
 - Limits HeFu protocol choices to the capabilities advertised by the authorized model metadata.
 - Generates configuration for Codex CLI, n8n, Claude Code, Cline, cURL, Python and Node.js.
 - Provides no-request Codex and n8n troubleshooting checklists for 404, authentication, rate-limit and client-only failures.
@@ -141,7 +141,7 @@ The OAuth application must be a `public` client, allow `ext_api` and `ext_models
 
 ## Current scope
 
-This release checks one protocol and one small non-streaming text request at a time. Custom endpoints support Chat Completions and Responses; Anthropic Messages is currently available through HeFu OAuth. The tool does not claim to prove multimodal support, tool calling, model quality, streaming behavior or production reliability. Multimodal suites, batch evaluation and team reports are future considerations, not current features.
+This release checks one protocol and one small non-streaming text request at a time. Custom endpoints support Chat Completions, Responses and Anthropic Messages (custom Anthropic requests send both `x-api-key` and `Authorization: Bearer` for gateway compatibility). The tool does not claim to prove multimodal support, tool calling, model quality, streaming behavior or production reliability. Multimodal suites, batch evaluation and team reports are future considerations, not current features.
 
 ## License
 

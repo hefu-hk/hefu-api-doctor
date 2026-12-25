@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-12-25
+
+- Enable Anthropic Messages checks for custom OpenAI/Anthropic-compatible endpoints (alongside Chat Completions and Responses), sending both `x-api-key` and `Authorization: Bearer` with `anthropic-version: 2023-06-01` for broader gateway compatibility, with unit and browser coverage.
+- Surface protocol compatibility defaults and conversion guidance via the verified three-protocol conversion guide.
+
 ## 0.4.4 — 2026-12-25
 
 - Add bilingual static guide [Three-protocol conversion](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) (`/api-doctor/guides/three-protocol-conversion/` and Chinese counterpart) based on live 2026-12-25 production probes: cross-family conversion across Chat Completions, Responses and Anthropic Messages (text, function tools and SSE formats), default field compatibility (`max_tokens` optional on `/v1/messages`, interchangeable `x-api-key`/`Bearer` auth, `max_completion_tokens` priority, Chat small-budget protection vs native Responses minimum 16), and explicit capability and parameter boundaries.
