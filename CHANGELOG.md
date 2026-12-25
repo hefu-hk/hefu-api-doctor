@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — 2026-12-25
+
+- Align three-protocol conversion guide and integration docs with HeFu's official `/docs#docs-protocols` contract (version `2fe68a26`): HK recommended `https://api.hefu.hk/v1` with `https://hefu.hk/v1` equivalent alias, Anthropic Base URL without trailing `/v1`, `api_mode` (native/display preference) vs OAuth `api_modes` (platform-allowed client protocols) semantics, and Anthropic 400 errors now including `code`/`param` fields (`capability_not_supported`, `tools`).
+
 ## 0.5.0 — 2026-12-25
 
 - Enable Anthropic Messages checks for custom OpenAI/Anthropic-compatible endpoints (alongside Chat Completions and Responses), sending both `x-api-key` and `Authorization: Bearer` with `anthropic-version: 2023-06-01` for broader gateway compatibility, with unit and browser coverage.
