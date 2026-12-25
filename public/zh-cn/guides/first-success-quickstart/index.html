@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>首次调用成功快速开始：Claude Code、Codex、OpenCode 最小配置与排障 | 合富宝 API Doctor</title>
+    <meta name="description" content="避免在 URL、Key、模型 ID 和默认参数上白白踩坑：Claude Code、Codex、OpenCode 与 Chat/Responses/Messages 三协议的最小首次成功路径与免费自检。" />
+    <link rel="canonical" href="https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/" />
+    <link rel="alternate" hreflang="en" href="https://hefu.hk/api-doctor/guides/first-success-quickstart/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/" />
+    <link rel="alternate" hreflang="x-default" href="https://hefu.hk/api-doctor/guides/first-success-quickstart/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="首次调用成功快速开始：Claude Code、Codex、OpenCode 最小配置与排障 | 合富宝 API Doctor" />
+    <meta property="og:description" content="避免在 URL、Key、模型 ID 和默认参数上白白踩坑：Claude Code、Codex、OpenCode 与 Chat/Responses/Messages 三协议的最小首次成功路径与免费自检。" />
+    <meta property="og:url" content="https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/" />
+    <meta property="og:image" content="https://hefu.hk/api-doctor/og-image.png" />
+    <link rel="icon" href="/api-doctor/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/api-doctor/guides/guide.css" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "首次调用成功快速开始：Claude Code、Codex 与 OpenCode 最小接入指南", "description": "避免在 URL、Key、模型 ID 和默认参数上白白踩坑：Claude Code、Codex、OpenCode 与 Chat/Responses/Messages 三协议的最小首次成功路径与免费自检。", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "mainEntityOfPage": "https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/", "author": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "publisher": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "isAccessibleForFree": true}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么在 opencode.json 里加了自定义提供商，OpenCode 还是 404 或去调了别的模型？", "acceptedAnswer": {"@type": "Answer", "text": "两个最常见原因：一是没写顶层 model 字段，OpenCode 回落到内置默认模型；二是 model 指向的模型 ID 不在 provider.<你的提供商>.models 的键里。显式把 model 设为 hefubao/<准确模型ID> 并把该 ID 写进 models。"}}, {"@type": "Question", "name": "为什么 cURL 调 /chat/completions 是通的，Codex 却返回 404？", "acceptedAnswer": {"@type": "Answer", "text": "Codex 自定义提供商使用 wire_api = \"responses\" 调 /v1/responses。只实现 Chat Completions 的网关会返回 404。在合富宝上让 Codex 指向 https://api.hefu.hk/v1 并保持 wire_api = \"responses\"，平台会按需自动把请求转换到上游 Chat 模型。"}}, {"@type": "Question", "name": "Base URL 可以直接粘贴 .../v1/chat/completions 这样的完整接口地址吗？", "acceptedAnswer": {"@type": "Answer", "text": "不建议粘贴接口尾缀——客户端会自己在 Base URL 后拼接协议路径。OpenAI Base URL 填 https://api.hefu.hk/v1（或 https://hefu.hk/v1），Anthropic / Claude Code Base URL 填 https://api.hefu.hk 或 https://hefu.hk（末尾不带 /v1）。API Doctor 的免费预检与配置生成器会自动去掉误粘的生成端点尾缀。"}}, {"@type": "Question", "name": "怎么在不花模型费用的前提下先确认 Key 和模型 ID 是对的？", "acceptedAnswer": {"@type": "Answer", "text": "先用 Key 请求免费模型目录 GET https://api.hefu.hk/v1/models：返回 200 说明 Key 有效且能看到当前可调用的模型 ID（401 说明 Key 错误或失效；该接口不发起模型生成）。也可以用 API Doctor 的免费预检，或在自定义端点里点“读取模型 ID”，都不发模型生成请求。"}}]}]}</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/api-doctor/"><img src="/api-doctor/favicon.svg" alt="" width="30" height="30" /><span>HeFu API Doctor</span></a>
+      <nav class="header-nav" aria-label="Page navigation"><a href="/api-doctor/">打开工具</a><a class="language-link" href="https://hefu.hk/api-doctor/guides/first-success-quickstart/" hreflang="en" lang="en">English</a></nav>
+    </header>
+    <main>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/api-doctor/">API Doctor</a><span>→</span><span>首次成功指南</span></nav>
+      <article>
+        <header class="article-header">
+          <span class="kicker">快速开始 · 首次调用成功</span>
+          <h1>首次调用成功快速开始：Claude Code、Codex 与 OpenCode 最小接入指南</h1>
+          <p class="lede">一次成功的首次调用只取决于五个小细节：Base URL 形状、Key 在进程环境中的可见性、准确模型 ID、匹配的协议字段和合理的输出预算。下面给出每种客户端的最短已验证路径。</p>
+          <div class="article-meta">更新于 2026-12-25 · 厂商披露：由合富宝工具团队（HeFu API Doctor）发布 · 配置示例已对照公开契约核对，未发起模型生成请求</div>
+        </header>
+        <div class="quick-answer"><strong>一句话结论</strong><p>先用免费的 GET /v1/models 核对 Key（200 有效 / 401 无效）和准确模型 ID；OpenAI Base URL 填 https://api.hefu.hk/v1（Anthropic 填不带 /v1 的根域名）；再按客户端复制最小配置——Claude Code 用 ANTHROPIC_BASE_URL + ANTHROPIC_AUTH_TOKEN，Codex 用 wire_api = "responses" + env_key，OpenCode 用 @ai-sdk/openai-compatible 并务必显式写顶层 model（"提供商/模型ID"）和 {env:...} 密钥引用。</p></div>
+
+      <section>
+        <h2>1. 先花 30 秒免费核对 Base URL、Key 和模型 ID</h2>
+        <p>在配任何客户端之前，先用不发模型生成的步骤确认三件事：OpenAI 客户端 Base URL 填 <code>https://api.hefu.hk/v1</code>（别名 <code>https://hefu.hk/v1</code>）；Anthropic 客户端 Base URL 用根域名、末尾不带 <code>/v1</code>。</p>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:560px"><thead><tr><th>配置项</th><th>准确填写值</th><th>不要填成</th></tr></thead><tbody>
+          <tr><td>OpenAI Chat / Responses Base URL</td><td><code>https://api.hefu.hk/v1</code>（别名 <code>https://hefu.hk/v1</code>）</td><td><code>.../v1/chat/completions</code> 或 <code>.../v1/responses</code></td></tr>
+          <tr><td>Anthropic <code>base_url</code> / <code>ANTHROPIC_BASE_URL</code></td><td><code>https://api.hefu.hk</code> 或 <code>https://hefu.hk</code></td><td>带末尾 <code>/v1</code> 或 <code>/v1/messages</code></td></tr>
+          <tr><td>模型 ID</td><td><code>GET /v1/models</code> 返回的准确 ID（如 <code>glm-5.3-flash</code>）</td><td>带空格的展示名、目录里没有的厂商前缀、URL</td></tr>
+        </tbody></table></div>
+        <p><strong>免费模型列表自检（零模型生成）：</strong>返回 200 说明 Key 有效并能看到你当前可调用的模型 ID；401 说明 Key 错误或失效：</p>
+        <pre><code>export HEFU_API_KEY="你的APIKey"
+curl -s "https://api.hefu.hk/v1/models" -H "Authorization: Bearer $HEFU_API_KEY"</code></pre>
+        <p>如果要调工具，确认公开目录 <code>features</code> 里含 <code>function_call</code>（登录态 <code>/v1/models</code> 的 <code>capabilities</code> 里对应叫 <code>function_calling</code>）。然后可用 API Doctor 的<a class="inline-link" href="/api-doctor/">免费预检</a>——只查本地格式、URL 尾缀清理、协议和已加载模型列表，不发任何网络请求。</p>
+      </section>
+
+      <section>
+        <h2>2. Claude Code、Codex、OpenCode 的最小可用配置</h2>
+        <p><strong>Claude Code（Anthropic Messages）：</strong>既可接 Claude，也可经平台转换接 <code>glm-5.3-flash</code> 等非 Claude 模型（2026-12-25 已实测文本、工具与 SSE）。在同一个终端会话里执行后再启动 Claude Code：</p>
+        <pre><code>export ANTHROPIC_BASE_URL="https://api.hefu.hk"
+export ANTHROPIC_AUTH_TOKEN="你的APIKey"
+export ANTHROPIC_MODEL="glm-5.3-flash"</code></pre>
+        <p><strong>Codex CLI（Responses 协议）：</strong>保存到 <code>~/.codex/config.toml</code>，并在启动 Codex 的终端 export <code>HEFU_API_KEY</code>。Codex 自定义提供商只支持 <code>wire_api = "responses"</code>——上游 Chat 模型由平台按需自动转换：</p>
+        <pre><code>model = "glm-5.3-flash"
+model_provider = "hefu"
+
+[model_providers.hefu]
+name = "HeFu AI"
+base_url = "https://api.hefu.hk/v1"
+wire_api = "responses"
+env_key = "HEFU_API_KEY"</code></pre>
+        <p><strong>OpenCode（<code>@ai-sdk/openai-compatible</code> 走 Chat Completions）：</strong>保存到 <code>~/.config/opencode/opencode.json</code>（或合并进已有配置），在 shell 里 export <code>HEFU_API_KEY</code> 后从同一 shell 启动 <code>opencode</code>：</p>
+        <pre><code>{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "hefubao/glm-5.3-flash",
+  "provider": {
+    "hefubao": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "HeFu AI",
+      "options": {
+        "baseURL": "https://api.hefu.hk/v1",
+        "apiKey": "{env:HEFU_API_KEY}"
+      },
+      "models": {
+        "glm-5.3-flash": {}
+      }
+    }
+  }
+}</code></pre>
+        <div class="note"><strong>上面配置已经帮你避开的两个 OpenCode 首轮坑：</strong>① 显式写了顶层 <code>model</code>（<code>hefubao/glm-5.3-flash</code>）——不写它会回落到内置默认模型；② Key 用 <code>{env:HEFU_API_KEY}</code> 引用，真实密钥不写进 JSON 文件。OpenCode 自定义提供商走 <code>/chat/completions</code>。</div>
+        <p>在 API Doctor 里一键生成对应配置（免手敲 URL）：<a class="inline-link" href="/api-doctor/?config_client=claude-code">Claude Code 配置</a> · <a class="inline-link" href="/api-doctor/?config_client=codex">Codex 配置</a> · <a class="inline-link" href="/api-doctor/?config_client=opencode">OpenCode 配置</a>（接入你自己的其他 OpenAI/Anthropic 兼容端点可切到“自定义端点”用你自己的 Key 验证）。</p>
+      </section>
+
+      <section>
+        <h2>3. 三种协议的最小原始请求示例</h2>
+        <p><strong>OpenAI Chat Completions</strong>（响应含 <code>choices[].message.content</code>）：</p>
+        <pre><code>curl "https://api.hefu.hk/v1/chat/completions" -H "Authorization: Bearer $HEFU_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","messages":[{"role":"user","content":"Reply OK"}],"max_tokens":256}'</code></pre>
+        <p><strong>OpenAI Responses</strong>（响应 <code>output</code> 含 <code>output_text</code> 或 <code>function_call</code>；<code>max_output_tokens</code> 保持 ≥ 16）：</p>
+        <pre><code>curl "https://api.hefu.hk/v1/responses" -H "Authorization: Bearer $HEFU_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","input":"Reply OK","max_output_tokens":256}'</code></pre>
+        <p><strong>Anthropic Messages</strong>（响应含 <code>content</code> 块与 <code>stop_reason</code>；<code>x-api-key</code> 或 Bearer 均可，<code>max_tokens</code> 可省略走默认预算，<code>anthropic-version</code> 可省略但建议带）：</p>
+        <pre><code>curl "https://api.hefu.hk/v1/messages" -H "x-api-key: $HEFU_API_KEY" -H "anthropic-version: 2023-06-01" -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","messages":[{"role":"user","content":"Reply OK"}]}'</code></pre>
+      </section>
+
+      <section>
+        <h2>4. 首次失败速查：报错现象 → 原因 → 处理入口</h2>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:640px"><thead><tr><th>首次报错现象</th><th>最可能的失败原因</th><th>最快处理与工具入口</th></tr></thead><tbody>
+          <tr><td>HTTP 401</td><td>Key 错、过期、被吊销，或环境变量没在启动客户端的那个 shell 里 export</td><td>在同一 shell 跑免费 <code>GET /v1/models</code> 验证；重新 export <code>env_key</code> / <code>ANTHROPIC_AUTH_TOKEN</code> / <code>{env:...}</code> 对应变量后重启客户端</td></tr>
+          <tr><td>HTTP 403</td><td>Key 有效但无该模型权限（OAuth scope、应用模型池或账号规则限制）</td><td>改 Base URL 不会增加权限。换授权范围内模型或去控制台核对权限</td></tr>
+          <tr><td>接口路径 404</td><td>Base URL 误带接口尾缀导致路径叠加、漏写 <code>/v1</code> 或端点路径不支持</td><td>Base URL 规范到 <code>/v1</code> 结尾。API Doctor <a class="inline-link" href="/api-doctor/">免费预检</a>会自动去掉误粘尾缀并回写</td></tr>
+          <tr><td>Chat 通但 Codex 404</td><td>服务商不支持 <code>/responses</code>，或 Codex TOML 的 <code>base_url</code> 填错</td><td>用合富宝 <code>https://api.hefu.hk/v1</code> 配 <code>wire_api = "responses"</code>。看 <a class="inline-link" href="/api-doctor/?client=codex&amp;symptom=not-found">Codex 404 排障</a></td></tr>
+          <tr><td>400 提示 capability / tools</td><td>模型未声明工具能力（给无工具模型传了 <code>tools</code>）或参数值不被支持</td><td>主站前置拦截不扣费，返回 <code>code=capability_not_supported</code>（<code>param=tools</code>）。换含 <code>function_call</code> 的模型或移除不支持参数，不要原样重试</td></tr>
+          <tr><td>200 但无正文 / <code>finish_reason=length</code> / <code>incomplete</code></td><td>推理 token 在出可见正文前耗尽了过小的输出预算（<code>max_tokens</code> / <code>max_output_tokens</code>）</td><td>这是预算耗尽不是接口故障。显式调大输出预算，不要让程序按原参数死循环重试</td></tr>
+          <tr><td>浏览器 CORS / 网络失败</td><td>目标端点不允许浏览器 CORS，或公网非 HTTPS</td><td>纯浏览器工具要求 CORS 与公网 HTTPS；本地命令行/SDK 运行不受浏览器 CORS 限制</td></tr>
+        </tbody></table></div>
+        <div class="cta">
+          <div><h2>第一笔付费前先免费验证</h2><p>免费预检和读取模型列表都不发模型生成；真实测试调用只有在你明确确认费用后才会执行一次。</p></div>
+          <div class="cta-actions"><a class="button primary" href="/api-doctor/">打开 API Doctor</a><a class="button secondary" href="https://hefu.hk/dashboard/keys?utm_source=api-doctor&utm_medium=guide&utm_campaign=first-success-quickstart">获取 API Key</a><a class="button secondary" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=first-success-quickstart">实时模型目录</a></div>
+        </div>
+      </section>
+
+        <section class="faq">
+          <h2>常见问题</h2>
+          <details><summary>为什么在 opencode.json 里加了自定义提供商，OpenCode 还是 404 或去调了别的模型？</summary><p>两个最常见原因：一是没写顶层 model 字段，OpenCode 回落到内置默认模型；二是 model 指向的模型 ID 不在 provider.<你的提供商>.models 的键里。显式把 model 设为 hefubao/<准确模型ID> 并把该 ID 写进 models。</p></details><details><summary>为什么 cURL 调 /chat/completions 是通的，Codex 却返回 404？</summary><p>Codex 自定义提供商使用 wire_api = "responses" 调 /v1/responses。只实现 Chat Completions 的网关会返回 404。在合富宝上让 Codex 指向 https://api.hefu.hk/v1 并保持 wire_api = "responses"，平台会按需自动把请求转换到上游 Chat 模型。</p></details><details><summary>Base URL 可以直接粘贴 .../v1/chat/completions 这样的完整接口地址吗？</summary><p>不建议粘贴接口尾缀——客户端会自己在 Base URL 后拼接协议路径。OpenAI Base URL 填 https://api.hefu.hk/v1（或 https://hefu.hk/v1），Anthropic / Claude Code Base URL 填 https://api.hefu.hk 或 https://hefu.hk（末尾不带 /v1）。API Doctor 的免费预检与配置生成器会自动去掉误粘的生成端点尾缀。</p></details><details><summary>怎么在不花模型费用的前提下先确认 Key 和模型 ID 是对的？</summary><p>先用 Key 请求免费模型目录 GET https://api.hefu.hk/v1/models：返回 200 说明 Key 有效且能看到当前可调用的模型 ID（401 说明 Key 错误或失效；该接口不发起模型生成）。也可以用 API Doctor 的免费预检，或在自定义端点里点“读取模型 ID”，都不发模型生成请求。</p></details>
+        </section>
+        <section class="sources">
+          <h2>来源与延伸阅读</h2>
+          <ul>
+            <li><a href="https://hefu.hk/docs#docs-protocols">HeFu official API docs — Three-protocol interoperability</a> and <a href="https://hefu.hk/openapi.yaml">public OpenAPI specification</a></li>
+            <li><a href="https://opencode.ai/docs/">OpenCode documentation</a> (<code>@ai-sdk/openai-compatible</code> custom provider and <code>{env:VAR}</code> key substitution) · <a href="https://developers.openai.com/codex/config-reference">Codex configuration reference</a></li>
+            <li><a href="/api-doctor/guides/three-protocol-conversion/">三协议自动转换实测指南</a> · <a href="/api-doctor/guides/ai-api-gateway-pricing-comparison/">AI API 网关价格对比</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <footer><span>© 2026 HeFu API Doctor · 开源、隐私优先的诊断工具</span><span><a href="https://github.com/hefu-hk/hefu-api-doctor">GitHub</a> · <a href="/api-doctor/">客户端配置生成器</a></span></footer>
+  </body>
+</html>
