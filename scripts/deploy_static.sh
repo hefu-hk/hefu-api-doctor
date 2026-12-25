@@ -19,6 +19,7 @@ docker run --rm \
     release="$root/.oss-releases/api-doctor-$RELEASE_ID"
     mkdir -p "$release"
     cp -a /opt/api-doctor-dist/. "$release/"
+    chmod -R u=rwX,go=rX "$release"
     [ -s "$release/index.html" ]
     target="$root/api-doctor"
     if [ -L "$target" ]; then
