@@ -115,6 +115,7 @@ test("publishes answer-ready content and discovery metadata", async ({ page }) =
     expect(html).toContain('application/ld+json');
     expect(html).toContain('FAQPage');
     expect(html).toContain('canonical');
+    expect(html).toContain(guideUrl.startsWith("zh-cn/") ? "107 个可比模型" : "107 comparable models");
   }
 });
 

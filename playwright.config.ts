@@ -3,18 +3,20 @@ import { defineConfig } from "@playwright/test";
 
 const localChromium = "/usr/local/bin/chromium";
 const executablePath = process.env.CHROMIUM_PATH || (existsSync(localChromium) ? localChromium : undefined);
+const appPort = process.env.E2E_APP_PORT || "4173";
+const measurementPort = process.env.E2E_MEASUREMENT_PORT || "4174";
 
 export default defineConfig({
   testDir: "./e2e",
   projects: [
     { name: "app", testIgnore: "measurement.spec.ts" },
-    { name: "measurement", testMatch: "measurement.spec.ts", use: { baseURL: "http://127.0.0.1:4174/api-doctor/" } },
+    { name: "measurement", testMatch: "measurement.spec.ts", use: { baseURL: `http://127.0.0.1:${measurementPort}/api-doctor/` } },
   ],
   fullyParallel: false,
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:4173/api-doctor/",
+    baseURL: `http://127.0.0.1:${appPort}/api-doctor/`,
     headless: true,
     viewport: { width: 1440, height: 1000 },
     launchOptions: {
@@ -26,16 +28,16 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: process.env.E2E_WEB_COMMAND || "npm run dev -- --port 4173",
-      url: "http://127.0.0.1:4173/api-doctor/",
+      command: process.env.E2E_WEB_COMMAND || `npm run dev -- --port ${appPort}`,
+      url: `http://127.0.0.1:${appPort}/api-doctor/`,
       reuseExistingServer: !process.env.CI,
       env: {
         VITE_OAUTH_CLIENT_ID: "oc_000000000000000000000000",
       },
     },
     {
-      command: process.env.E2E_MEASUREMENT_WEB_COMMAND || "npm run dev -- --port 4174",
-      url: "http://127.0.0.1:4174/api-doctor/",
+      command: process.env.E2E_MEASUREMENT_WEB_COMMAND || `npm run dev -- --port ${measurementPort}`,
+      url: `http://127.0.0.1:${measurementPort}/api-doctor/`,
       reuseExistingServer: !process.env.CI,
       env: {
         VITE_OAUTH_CLIENT_ID: "oc_000000000000000000000000",
