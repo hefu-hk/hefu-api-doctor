@@ -24,6 +24,11 @@ Important boundaries:
 - [AI API gateway pricing compared (December 2026)](https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/): Verified per-token rates, gateway top-up fee comparison and honest trade-offs, with vendor disclosure.
 - [AI API 网关价格对比（2026年12月实测）](https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/): 实测目录单价、充值费率差异与适用人群。
 
+## Protocol interoperability
+
+- [Three-protocol conversion guide (EN)](https://hefu.hk/api-doctor/guides/three-protocol-conversion/): Production-verified conversion among Chat, Responses and Anthropic Messages (tools and SSE included), default field compatibility and boundaries.
+- [三协议自动转换指南](https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/): 生产实测三种协议跨模型转换、工具与流式转换及可省略字段与边界。
+
 ## Product and source
 
 - [Product overview](https://hefu.hk/api-doctor/index.md): Concise English and Chinese product facts, supported protocols, privacy, billing and limitations.

@@ -51,8 +51,9 @@ Protocol-level production tests on the HeFu platform (2026-12-20): model discove
 - [HeFu API documentation](https://hefu.hk/docs)
 - [HeFu Console](https://hefu.hk/dashboard)
 - [AI API gateway pricing compared (Dec 2026 verified rates & fees)](https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/ai-api-gateway-pricing-comparison/)
+- [Three-protocol conversion guide (tested Dec 25)](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) · [三协议互转指南](https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/)
 - [Client integration examples](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/INTEGRATIONS.md)
 - [Validation record](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/VALIDATION.md)
 - [Apache-2.0 license](https://github.com/hefu-hk/hefu-api-doctor/blob/main/LICENSE)
 
-Last updated: 2026-12-20.
+Last updated: 2026-12-25.

@@ -6,6 +6,7 @@ Minimal, runnable request shapes for the protocols API Doctor checks. Use them t
 
 - OpenAI-compatible base URL: `https://hefu.hk/v1` (the equivalent alias `https://api.hefu.hk/v1` serves the same routes; both answer `GET /v1/models` with `401` without a key, i.e. the route exists and requires authentication).
 - Direct API authentication: `Authorization: Bearer <HEFU_API_KEY>`. Create and scope keys in [HeFu Console](https://hefu.hk/dashboard).
+- Cross-protocol conversion (verified on production 2026-12-25): chat models can be called via `/v1/chat/completions`, `/v1/responses` or `/v1/messages` regardless of upstream family — including function tools and SSE format conversion — with defaults such as optional `max_tokens` on `/v1/messages`, interchangeable `x-api-key`/`Bearer` auth and `max_completion_tokens` priority. Tool calls require the model to declare tool capability. Full matrix, minimal probes and boundaries: [Three-protocol conversion guide](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) ([中文](https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/)).
 - OAuth user-pays alternative: API Doctor authorizes with `ext_api` + `ext_models:read` and calls `https://hefu.hk/api/v1/ext/{chat/completions,responses,messages}` with the user's token, so the tool never touches a raw API key.
 - Exact model IDs come from `GET /v1/models` on your key, or from the model directory in the [HeFu API docs](https://hefu.hk/docs).
 

@@ -100,7 +100,7 @@ test("publishes answer-ready content and discovery metadata", async ({ page }) =
   const sitemap = await page.request.get(new URL("sitemap.xml", page.url()).toString());
   expect(sitemap.ok()).toBe(true);
   const sitemapText = await sitemap.text();
-  expect(sitemapText.match(/<loc>/g)).toHaveLength(7);
+  expect(sitemapText.match(/<loc>/g)).toHaveLength(9);
   expect(sitemapText).toContain("zh-cn/guides/codex-responses-404/");
   expect(sitemapText).toContain("zh-cn/guides/n8n-openai-compatible-404/");
   expect(sitemapText).toContain("zh-cn/guides/ai-api-gateway-pricing-comparison/");
@@ -142,10 +142,12 @@ test("troubleshoots Codex and n8n locally and generates n8n setup without networ
 
 test("publishes crawlable bilingual client guides with matching metadata", async ({ page }) => {
   const guides = [
-    { path: "guides/codex-responses-404/index.html", lang: "en", heading: "Codex custom provider returns 404: check Responses first", canonical: "https://hefu.hk/api-doctor/guides/codex-responses-404/" },
-    { path: "zh-cn/guides/codex-responses-404/index.html", lang: "zh-CN", heading: "Codex 自定义 Provider 返回 404：优先检查 Responses", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/codex-responses-404/" },
-    { path: "guides/n8n-openai-compatible-404/index.html", lang: "en", heading: "HTTP Request works, but the n8n model node returns 404", canonical: "https://hefu.hk/api-doctor/guides/n8n-openai-compatible-404/" },
-    { path: "zh-cn/guides/n8n-openai-compatible-404/index.html", lang: "zh-CN", heading: "HTTP Request 成功，但 n8n 模型节点返回 404", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/n8n-openai-compatible-404/" },
+    { path: "guides/codex-responses-404/index.html", lang: "en", heading: "Codex custom provider returns 404: check Responses first", canonical: "https://hefu.hk/api-doctor/guides/codex-responses-404/", faqCount: 3},
+    { path: "zh-cn/guides/codex-responses-404/index.html", lang: "zh-CN", heading: "Codex 自定义 Provider 返回 404：优先检查 Responses", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/codex-responses-404/", faqCount: 3},
+    { path: "guides/n8n-openai-compatible-404/index.html", lang: "en", heading: "HTTP Request works, but the n8n model node returns 404", canonical: "https://hefu.hk/api-doctor/guides/n8n-openai-compatible-404/", faqCount: 3},
+    { path: "zh-cn/guides/n8n-openai-compatible-404/index.html", lang: "zh-CN", heading: "HTTP Request 成功，但 n8n 模型节点返回 404", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/n8n-openai-compatible-404/", faqCount: 3},
+    { path: "guides/three-protocol-conversion/index.html", lang: "en", heading: "Chat, Responses and Anthropic Messages: one API, three protocols", canonical: "https://hefu.hk/api-doctor/guides/three-protocol-conversion/", faqCount: 5 },
+    { path: "zh-cn/guides/three-protocol-conversion/index.html", lang: "zh-CN", heading: "三种协议自动转换实测：Chat、Responses 与 Anthropic Messages 怎么配", canonical: "https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/", faqCount: 5 },
   ];
   for (const guide of guides) {
     await page.goto(`./${guide.path}`);
@@ -156,7 +158,7 @@ test("publishes crawlable bilingual client guides with matching metadata", async
     await expect(page.locator('link[rel="alternate"][hreflang="zh-CN"]')).toHaveCount(1);
     const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
     expect(schema["@graph"].map((item: { "@type": string }) => item["@type"])).toEqual(["TechArticle", "FAQPage"]);
-    await expect(page.locator(".faq details")).toHaveCount(3);
+    await expect(page.locator(".faq details")).toHaveCount(guide.faqCount);
     await page.setViewportSize({ width: 375, height: 812 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }

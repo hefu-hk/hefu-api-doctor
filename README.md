@@ -37,6 +37,7 @@ The software is open source. Model API usage is not necessarily free: every live
 
    - [Codex custom provider 404: Responses API checklist](https://hefu.hk/api-doctor/guides/codex-responses-404/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/codex-responses-404/)
    - [n8n OpenAI-compatible model node 404 checklist](https://hefu.hk/api-doctor/guides/n8n-openai-compatible-404/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/n8n-openai-compatible-404/)
+   - [Three-protocol conversion guide: Chat, Responses and Anthropic Messages](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/)
 
 The checklist provides guidance only; it does not claim to have tested the endpoint. Streaming, tool calling and structured output still require separate validation in the target client.
 

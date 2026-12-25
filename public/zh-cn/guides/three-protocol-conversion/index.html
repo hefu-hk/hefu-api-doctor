@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>三协议自动转换实测与配置指南（Chat / Responses / Anthropic Messages）| 合富宝 API Doctor</title>
+    <meta name="description" content="2026-12-25 生产实测：合富宝在 OpenAI Chat、OpenAI Responses 与 Anthropic Messages 之间跨模型自动转换，附默认字段兼容、鉴权等价与明确边界。" />
+    <link rel="canonical" href="https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/" />
+    <link rel="alternate" hreflang="en" href="https://hefu.hk/api-doctor/guides/three-protocol-conversion/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/" />
+    <link rel="alternate" hreflang="x-default" href="https://hefu.hk/api-doctor/guides/three-protocol-conversion/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="三协议自动转换实测与配置指南（Chat / Responses / Anthropic Messages）| 合富宝 API Doctor" />
+    <meta property="og:description" content="2026-12-25 生产实测：合富宝在 OpenAI Chat、OpenAI Responses 与 Anthropic Messages 之间跨模型自动转换，附默认字段兼容、鉴权等价与明确边界。" />
+    <meta property="og:url" content="https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/" />
+    <meta property="og:image" content="https://hefu.hk/api-doctor/og-image.png" />
+    <link rel="icon" href="/api-doctor/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/api-doctor/guides/guide.css" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "三种协议自动转换实测：Chat、Responses 与 Anthropic Messages 怎么配", "description": "2026-12-25 生产实测：合富宝在 OpenAI Chat、OpenAI Responses 与 Anthropic Messages 之间跨模型自动转换，附默认字段兼容、鉴权等价与明确边界。", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "zh-CN", "mainEntityOfPage": "https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/", "author": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "publisher": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "isAccessibleForFree": true}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "在 OpenAI 和 Anthropic 客户端之间切换，需要自己改写请求体吗？", "acceptedAnswer": {"@type": "Answer", "text": "标准的文本和函数工具调用不需要。把 OpenAI 兼容客户端指向 https://hefu.hk/v1，或把 Anthropic 兼容客户端（例如设 ANTHROPIC_BASE_URL=https://hefu.hk 的 Claude Code）指向同一个合富宝账号和 Key，平台会在 Chat Completions、Responses 与 Anthropic Messages 之间转换请求体、鉴权头、工具定义和流式 SSE 帧——以上已在 2026-12-25 生产环境实测通过。模型自身的参数规则与能力校验仍然生效。"}}, {"@type": "Question", "name": "Claude Code 或 Anthropic SDK 可以调非 Claude 模型吗？", "acceptedAnswer": {"@type": "Answer", "text": "对范围内的对话模型可以。实测：用 Anthropic /v1/messages 请求 deepseek-v4.1-flash-1214 与 glm-5.3-flash 均返回 HTTP 200 的标准 Anthropic message 结构（type=message）；glm-5.3-flash 流式返回了从 message_start 到 message_stop 的标准 Anthropic SSE 事件序列，工具调用也返回了正确的 tool_use 块。配置 ANTHROPIC_BASE_URL=https://hefu.hk 与 ANTHROPIC_AUTH_TOKEN=你的Key 即可。"}}, {"@type": "Question", "name": "哪些字段可以不传或使用默认兼容？", "acceptedAnswer": {"@type": "Answer", "text": "2026-12-25 实测：/v1/chat/completions 和 /v1/messages 都可以不传 max_tokens（平台自动补默认预算，而 Anthropic 官方接口要求必填 max_tokens）；/v1/messages 用 x-api-key 或 Authorization: Bearer 鉴权等价，不传 anthropic-version 请求头也返回了 200。max_completion_tokens 与 max_tokens 同时传时优先取 max_completion_tokens。"}}, {"@type": "Question", "name": "低输出预算在 Chat 和原生 Responses 上的表现一样吗？", "acceptedAnswer": {"@type": "Answer", "text": "不一样，这是关键边界。Chat 侧显式小预算（例如 gpt-5-mini 传 max_tokens=4）因 Chat 转 Responses 时会把 1–15 的预算按模型建议值提升，实测返回 200 并给出了可见文本；但直接调用原生 /v1/responses 传 max_output_tokens=8（小于 16）仍会返回 HTTP 400 参数校验错误，不进入模型计费。"}}, {"@type": "Question", "name": "为什么带了 tools 的请求返回 400 而不是自动转换？", "acceptedAnswer": {"@type": "Answer", "text": "最常见原因是目标模型在合富宝目录里没有声明工具调用能力。例如 gpt-5-mini 公开 features 为 [streaming, reasoning, vision]（不含 function_call），带 tools 请求在 0.25 秒内返回 HTTP 400 并明确提示模型未声明工具调用能力。请选择 features 含 function_call（登录态 /v1/models 的 capabilities 里叫 function_calling）的模型，并只传文档声明的参数。"}}]}]}</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/api-doctor/"><img src="/api-doctor/favicon.svg" alt="" width="30" height="30" /><span>HeFu API Doctor</span></a>
+      <nav class="header-nav" aria-label="Page navigation"><a href="/api-doctor/">打开工具</a><a class="language-link" href="https://hefu.hk/api-doctor/guides/three-protocol-conversion/" hreflang="en" lang="en">English</a></nav>
+    </header>
+    <main>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/api-doctor/">返回工具首页</a><span>→</span><span>三协议互转指南</span></nav>
+      <article>
+        <header class="article-header">
+          <span class="kicker">协议互转 · 生产实测</span>
+          <h1>三种协议自动转换实测：Chat、Responses 与 Anthropic Messages 怎么配</h1>
+          <p class="lede">客户端本来用哪种协议，往往不需要为了换模型家族而重写请求体。本文给出合富宝在生产环境自动转换的真实测试结果、平台默认补齐的字段，以及哪些边界仍然需要你自己注意。</p>
+          <div class="article-meta">2026-12-25 生产实测 · 厂商披露：由合富宝工具团队（HeFu API Doctor）发布 · 16 次模型端点请求总花费约 $0.0013</div>
+        </header>
+
+        <div class="quick-answer"><strong>一句话结论</strong><p>2026-12-25 生产实测确认：合富宝可在对话模型上自动转换 OpenAI Chat Completions、OpenAI Responses 与 Anthropic Messages 三种协议，包括函数工具定义和流式 SSE 格式——OpenAI 风格或 Anthropic 风格客户端可以共用同一把 Key 和同一个模型 ID。默认兼容还覆盖 /v1/messages 省略 max_tokens、x-api-key 与 Bearer 鉴权互换、max_completion_tokens 优先级等；未声明的模型能力和不可等价参数会返回明确 400，而不是静默吞掉。</p></div>
+
+
+      <section>
+        <h2>1. Base URL 与鉴权：客户端原来用哪种协议就填哪种</h2>
+        <p>合富宝直连 API 在同一个账号、同一把 API Key 下同时接收三种协议。你只需要按客户端 SDK 习惯配置 Base URL，上游协议选择与报文转换由平台完成：</p>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:600px"><thead><tr><th>客户端 / SDK 类型</th><th>Base URL 配置</th><th>实际请求路径</th><th>鉴权请求头</th></tr></thead><tbody>
+          <tr><td>OpenAI Chat 客户端（Cline、n8n、LangChain、OpenAI SDK）</td><td><code>https://hefu.hk/v1</code>（别名 <code>https://api.hefu.hk/v1</code> 实测也返回 200）</td><td><code>POST /v1/chat/completions</code></td><td><code>Authorization: Bearer &lt;Key&gt;</code></td></tr>
+          <tr><td>OpenAI Responses 客户端（Codex CLI 配 <code>wire_api = "responses"</code>）</td><td><code>https://hefu.hk/v1</code></td><td><code>POST /v1/responses</code></td><td><code>Authorization: Bearer &lt;Key&gt;</code></td></tr>
+          <tr><td>Anthropic 客户端（Claude Code、Anthropic SDK）</td><td><code>ANTHROPIC_BASE_URL=https://hefu.hk</code>（SDK 自动拼接 <code>/v1/messages</code>）</td><td><code>POST /v1/messages</code></td><td><code>x-api-key: &lt;Key&gt;</code> 或 <code>Authorization: Bearer &lt;Key&gt;</code></td></tr>
+        </tbody></table></div>
+        <p>第三方 OAuth 应用也有对应的 <code>/api/v1/ext/chat/completions</code>、<code>/api/v1/ext/responses</code> 与 <code>/api/v1/ext/messages</code>（使用用户 OAuth 令牌，需 <code>ext_api</code> scope 与应用模型池权限）。按官方文档这三个 ext 端点同样支持协议转换；API Doctor 的 OAuth 界面仍按应用模型池与模型声明的 <code>api_modes</code> 提供可选协议。</p>
+      </section>
+
+      <section>
+        <h2>2. 跨模型家族生产实测矩阵（2026-12-25）</h2>
+        <p>我们在自己的测试账号上用一把硬限额 $0.20 的临时 API Key 发起了 16 次真实模型端点请求（外加 1 次免费模型列表查询），测完立即删除该 Key。全部测试合计钱包扣费约 <strong>$0.0013 美元</strong>，未跑长文本生成。代表性结果：</p>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:640px"><thead><tr><th>客户端发出的协议</th><th>目标模型（家族）</th><th>测试项</th><th>生产实测结果</th></tr></thead><tbody>
+          <tr><td>OpenAI Chat</td><td><code>claude-haiku-4-5</code>（Anthropic）</td><td>纯文本、<code>tools</code>、SSE <code>stream=true</code></td><td>HTTP 200 返回 <code>choices[].message.content</code> 且 <code>finish_reason=stop</code>；工具测试返回 <code>tool_calls</code>（函数名 <code>get_weather</code>，<code>finish_reason=tool_calls</code>）；流式返回标准 <code>chat.completion.chunk</code> 并以 <code>[DONE]</code> 结束</td></tr>
+          <tr><td>Anthropic Messages</td><td><code>deepseek-v4.1-flash-1214</code>（DeepSeek）</td><td><code>messages</code> + <code>x-api-key</code></td><td>HTTP 200，标准 <code>type=message</code>、<code>stop_reason=end_turn</code>、非空文本 content 块</td></tr>
+          <tr><td>Anthropic Messages</td><td><code>glm-5.3-flash</code>（智谱 GLM）</td><td>纯文本、<code>tools</code>（<code>input_schema</code>）、SSE 流式</td><td>HTTP 200；工具测试返回 <code>stop_reason=tool_use</code> 和 <code>tool_use</code> 块（<code>name=get_weather</code>，<code>input={"city":"Paris"}</code>）；流式完整发出 <code>message_start</code>、<code>content_block_start</code>、<code>content_block_delta</code>、<code>content_block_stop</code>、<code>message_delta</code>、<code>message_stop</code></td></tr>
+          <tr><td>OpenAI Responses</td><td><code>glm-5.3-flash</code>（Chat 类模型）</td><td><code>input</code> + <code>instructions</code>、<code>tools</code></td><td>HTTP 200，<code>object=response</code>、<code>status=completed</code>、非空 <code>output_text</code>；工具测试返回 <code>output[]</code> 中 <code>type=function_call</code> 项（<code>name=get_weather</code>，<code>arguments={"city":"Tokyo"}</code>）</td></tr>
+        </tbody></table></div>
+        <p>这就是为什么把 Codex 指向合富宝后，可以使用上游原生只走 Chat Completions 的模型：Codex 发的是 Responses 格式，平台在请求和响应/工具调用两个方向都做了自动转换。</p>
+      </section>
+
+      <section>
+        <h2>3. 默认字段兼容：哪些字段可以少配或不传</h2>
+        <p>以下每一条都在 2026-12-25 对生产接口做过实测：</p>
+        <ul>
+          <li><strong>Anthropic Messages 里 <code>max_tokens</code> 也可以不传：</strong>公开 OpenAPI 中 <code>AnthropicRequest</code> 的必填项只有 <code>model</code> 和 <code>messages</code>。实测不传 <code>max_tokens</code> 调 <code>/v1/messages</code> 返回 HTTP 200 并输出正常文本（Anthropic 官方接口要求 <code>max_tokens</code> 必填）。不传时使用模型/管理端默认预算——需要严格控成本时仍建议显式指定。</li>
+          <li><strong>两种鉴权头等价：</strong>在 <code>/v1/messages</code> 上传 <code>x-api-key</code> 或 <code>Authorization: Bearer</code> 均实测返回 200。</li>
+          <li><strong>不传 <code>anthropic-version</code> 也被兼容：</strong>不带该请求头调 <code>claude-haiku-4-5</code> 返回 HTTP 200（官方 SDK 默认会带 <code>2023-06-01</code>，带上同样正常）。</li>
+          <li><strong><code>max_completion_tokens</code> 优先于 <code>max_tokens</code>：</strong>同时传 <code>max_tokens: 5</code> 和 <code>max_completion_tokens: 512</code> 时，实际生成了 61 个 completion tokens 并以 <code>finish_reason=stop</code> 正常结束（若按 5 截断会提前 length）。</li>
+          <li><strong>Chat 侧过小预算自动保护：</strong>在 <code>/v1/chat/completions</code> 给 <code>gpt-5-mini</code> 传 <code>max_tokens: 4</code>，实测返回 200、<code>finish_reason=stop</code> 且有可见文本（实际用了 74 个 completion tokens，大部分是推理消耗）——因为 Chat 转 Responses 时会把 1–15 的小预算提升到模型建议预算。</li>
+        </ul>
+        <div class="note"><strong>文档口径与本次实测的区分：</strong>按官方文档，Responses/Chat 转换还映射 <code>instructions</code>、<code>reasoning</code>、<code>tool_choice</code>、<code>text.format</code>/<code>verbosity</code> 等字段，且无法等价转换的字段会返回明确 400 而不是静默忽略。本文列出的是我们逐条实测过的用例；其余参数请结合报错里的 <code>error.param</code> 或提示信息确认，不要默认所有高级参数都透明等价。</div>
+      </section>
+
+      <section>
+        <h2>4. 边界：协议转换不会绕过模型自身契约</h2>
+        <ul>
+          <li><strong>原生 Responses 仍执行最小 16 token 校验：</strong>直接调 <code>POST /v1/responses</code> 传 <code>max_output_tokens: 8</code> 在 0.2 秒内返回 HTTP 400（参数校验错误，不进模型计费）。自动提升小预算只针对 Chat 转 Responses 的链路，原生 Responses 请求不适用。</li>
+          <li><strong>工具调用要求模型声明能力：</strong>给 <code>gpt-5-mini</code> 带 <code>tools</code> 返回 HTTP 400（0.25 秒，<code>type=invalid_request_error</code>），提示“模型 gpt-5-mini 未声明支持所需能力：工具调用”。注意字段命名差异：公开目录 <code>/api/v1/public/models</code> 里写在 <code>features</code> 字段，叫 <code>function_call</code>；登录态 <code>GET /v1/models</code> 里写在 <code>capabilities</code> 字段，叫 <code>function_calling</code>。过滤错字段名会漏掉支持工具的模型。</li>
+          <li><strong>模型专属参数规则仍然生效：</strong>思考开关、推理强度与采样参数按具体模型校验。平台文档明确口径为：不可等价参数返回明确 400 与参数提示，不静默丢弃。</li>
+          <li><strong>多模态遵循各协议官方结构：</strong>Anthropic Messages 官方承诺图片、document 等内容块，不承诺音视频 block；音频/视频理解建议用 Chat 或 Responses 的对应 content parts。图像/视频生成模型应走各自的媒体生成端点，不要用文本对话端点调（会返回 <code>capability_not_supported</code> 400）。</li>
+          <li><strong>协议转换是兼容性保障，不是时延 SLA：</strong>上游延迟与可用性仍随模型波动（例如 2026-12-25 主站就因响应速度复测超阈值暂时下架了一个慢模型）。正式接入前仍需在你的目标客户端里验证流式、工具闭环与结构化输出。</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. 最小调用示例（Key 只放在你自己的环境变量里）</h2>
+        <p>从 <a class="inline-link" href="https://hefu.hk/dashboard/keys?utm_source=api-doctor&utm_medium=guide&utm_campaign=three-protocol-conversion">合富宝控制台</a> 获取你自己的 API Key。真实调用可能产生模型费用，请从小预算开始并先在<a class="inline-link" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=three-protocol-conversion">模型目录</a>核对价格。</p>
+        <p><strong>用 OpenAI Chat 格式调用 Claude 模型：</strong></p>
+        <pre><code>curl "https://hefu.hk/v1/chat/completions" \
+  -H "Authorization: Bearer $HEFU_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"claude-haiku-4-5","messages":[{"role":"user","content":"Reply OK"}],"max_tokens":64}'</code></pre>
+        <p><strong>用 Anthropic Messages 格式调用非 Anthropic 模型（不传 <code>max_tokens</code> 也可，但建议显式控预算）：</strong></p>
+        <pre><code>curl "https://hefu.hk/v1/messages" \
+  -H "x-api-key: $HEFU_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","messages":[{"role":"user","content":"Reply OK"}]}'</code></pre>
+        <div class="cta">
+          <div><h2>先检查客户端配置再花钱</h2><p>先用 API Doctor 免费预检端点、模型 ID 与协议响应结构，再生成对应客户端的配置。</p></div>
+          <div class="cta-actions"><a class="button primary" href="/api-doctor/">运行免费预检</a><a class="button secondary" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=three-protocol-conversion">浏览模型目录</a><a class="button secondary" href="https://hefu.hk/docs">查看 API 文档</a></div>
+        </div>
+      </section>
+
+
+        <section class="faq">
+          <h2>常见问题</h2>
+          <details><summary>在 OpenAI 和 Anthropic 客户端之间切换，需要自己改写请求体吗？</summary><p>标准的文本和函数工具调用不需要。把 OpenAI 兼容客户端指向 https://hefu.hk/v1，或把 Anthropic 兼容客户端（例如设 ANTHROPIC_BASE_URL=https://hefu.hk 的 Claude Code）指向同一个合富宝账号和 Key，平台会在 Chat Completions、Responses 与 Anthropic Messages 之间转换请求体、鉴权头、工具定义和流式 SSE 帧——以上已在 2026-12-25 生产环境实测通过。模型自身的参数规则与能力校验仍然生效。</p></details><details><summary>Claude Code 或 Anthropic SDK 可以调非 Claude 模型吗？</summary><p>对范围内的对话模型可以。实测：用 Anthropic /v1/messages 请求 deepseek-v4.1-flash-1214 与 glm-5.3-flash 均返回 HTTP 200 的标准 Anthropic message 结构（type=message）；glm-5.3-flash 流式返回了从 message_start 到 message_stop 的标准 Anthropic SSE 事件序列，工具调用也返回了正确的 tool_use 块。配置 ANTHROPIC_BASE_URL=https://hefu.hk 与 ANTHROPIC_AUTH_TOKEN=你的Key 即可。</p></details><details><summary>哪些字段可以不传或使用默认兼容？</summary><p>2026-12-25 实测：/v1/chat/completions 和 /v1/messages 都可以不传 max_tokens（平台自动补默认预算，而 Anthropic 官方接口要求必填 max_tokens）；/v1/messages 用 x-api-key 或 Authorization: Bearer 鉴权等价，不传 anthropic-version 请求头也返回了 200。max_completion_tokens 与 max_tokens 同时传时优先取 max_completion_tokens。</p></details><details><summary>低输出预算在 Chat 和原生 Responses 上的表现一样吗？</summary><p>不一样，这是关键边界。Chat 侧显式小预算（例如 gpt-5-mini 传 max_tokens=4）因 Chat 转 Responses 时会把 1–15 的预算按模型建议值提升，实测返回 200 并给出了可见文本；但直接调用原生 /v1/responses 传 max_output_tokens=8（小于 16）仍会返回 HTTP 400 参数校验错误，不进入模型计费。</p></details><details><summary>为什么带了 tools 的请求返回 400 而不是自动转换？</summary><p>最常见原因是目标模型在合富宝目录里没有声明工具调用能力。例如 gpt-5-mini 公开 features 为 [streaming, reasoning, vision]（不含 function_call），带 tools 请求在 0.25 秒内返回 HTTP 400 并明确提示模型未声明工具调用能力。请选择 features 含 function_call（登录态 /v1/models 的 capabilities 里叫 function_calling）的模型，并只传文档声明的参数。</p></details>
+        </section>
+
+        <section class="sources">
+          <h2>来源与延伸阅读</h2>
+          <ul>
+            <li><a href="https://hefu.hk/openapi.yaml" target="_blank" rel="noreferrer">HeFu public OpenAPI specification</a> (endpoint paths, auth schemes and required fields checked 2026-12-25)</li>
+            <li><a href="https://hefu.hk/docs">HeFu API documentation</a> and <a href="https://hefu.hk/api/v1/public/models" target="_blank" rel="noreferrer">public model catalog API</a> (model <code>features</code> capability flags)</li>
+            <li><a href="/api-doctor/guides/ai-api-gateway-pricing-comparison/">AI API gateway pricing compared</a> · <a href="/api-doctor/guides/codex-responses-404/">Codex custom provider 404 guide</a> · <a href="/api-doctor/guides/n8n-openai-compatible-404/">n8n 404 guide</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <footer><span>© 2026 HeFu API Doctor · 开源、隐私优先的诊断工具</span><span><a href="https://github.com/hefu-hk/hefu-api-doctor">GitHub</a> · <a href="/api-doctor/">客户端配置生成器</a></span></footer>
+  </body>
+</html>

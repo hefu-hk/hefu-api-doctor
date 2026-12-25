@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Three-Protocol Conversion on HeFu: Chat, Responses & Messages (Tested) | HeFu API Doctor</title>
+    <meta name="description" content="Verified 2026-12-25: HeFu converts OpenAI Chat, OpenAI Responses and Anthropic Messages across model families, with default field compatibility, auth header equivalence and clear boundaries." />
+    <link rel="canonical" href="https://hefu.hk/api-doctor/guides/three-protocol-conversion/" />
+    <link rel="alternate" hreflang="en" href="https://hefu.hk/api-doctor/guides/three-protocol-conversion/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/" />
+    <link rel="alternate" hreflang="x-default" href="https://hefu.hk/api-doctor/guides/three-protocol-conversion/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Three-Protocol Conversion on HeFu: Chat, Responses & Messages (Tested) | HeFu API Doctor" />
+    <meta property="og:description" content="Verified 2026-12-25: HeFu converts OpenAI Chat, OpenAI Responses and Anthropic Messages across model families, with default field compatibility, auth header equivalence and clear boundaries." />
+    <meta property="og:url" content="https://hefu.hk/api-doctor/guides/three-protocol-conversion/" />
+    <meta property="og:image" content="https://hefu.hk/api-doctor/og-image.png" />
+    <link rel="icon" href="/api-doctor/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/api-doctor/guides/guide.css" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Chat, Responses and Anthropic Messages: one API, three protocols", "description": "Verified 2026-12-25: HeFu converts OpenAI Chat, OpenAI Responses and Anthropic Messages across model families, with default field compatibility, auth header equivalence and clear boundaries.", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "en", "mainEntityOfPage": "https://hefu.hk/api-doctor/guides/three-protocol-conversion/", "author": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "publisher": {"@type": "Organization", "name": "HeFu", "url": "https://hefu.hk/"}, "isAccessibleForFree": true}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to rewrite my request body when switching between OpenAI and Anthropic clients?", "acceptedAnswer": {"@type": "Answer", "text": "No, not for standard text and function-tool calls. Point an OpenAI-compatible client at https://hefu.hk/v1 or an Anthropic-compatible client (such as Claude Code with ANTHROPIC_BASE_URL=https://hefu.hk) at the same HeFu account and API key. The platform converts request bodies, auth headers, tool schemas and streaming SSE frames between Chat Completions, Responses and Anthropic Messages for chat models, as verified in production on 2026-12-25. Model-specific parameter rules and capability checks still apply."}}, {"@type": "Question", "name": "Can Claude Code or an Anthropic SDK call non-Claude models on HeFu?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for chat models in scope. Verified examples: Anthropic /v1/messages requests with model deepseek-v4.1-flash-1214 and glm-5.3-flash returned HTTP 200 Anthropic-shaped messages (type=message), and glm-5.3-flash streamed back standard Anthropic SSE events from message_start to message_stop and returned a proper tool_use block. Use ANTHROPIC_BASE_URL=https://hefu.hk and your HeFu API key as ANTHROPIC_AUTH_TOKEN."}}, {"@type": "Question", "name": "Which fields are optional or default-filled on HeFu?", "acceptedAnswer": {"@type": "Answer", "text": "Verified on 2026-12-25: max_tokens can be omitted on /v1/chat/completions and on /v1/messages (platform fills a default budget, whereas official Anthropic APIs require max_tokens); on /v1/messages either x-api-key or Authorization: Bearer works, and requests without an anthropic-version header also returned 200. max_completion_tokens is accepted and takes priority over max_tokens when both are supplied."}}, {"@type": "Question", "name": "Does a low output budget behave the same on Chat and native Responses?", "acceptedAnswer": {"@type": "Answer", "text": "No — this is a key boundary. On Chat, an explicit small budget such as max_tokens=4 on gpt-5-mini returned HTTP 200 with visible text because Chat-to-Responses conversion raises 1-15 budgets to a model-aware budget. A native /v1/responses request with max_output_tokens below 16 (for example 8) still returns HTTP 400 validation error without calling a model."}}, {"@type": "Question", "name": "Why did my tools request return HTTP 400 instead of converting?", "acceptedAnswer": {"@type": "Answer", "text": "Most often the target model has not declared tool-calling capability in HeFu's catalog. For example, gpt-5-mini lists features [streaming, reasoning, vision] (no function_call) and returned HTTP 400 within 0.25s explaining the model has not declared tool calling. Pick a model whose catalog features include function_call (or capabilities include function_calling on authenticated /v1/models) and keep only fields the endpoint documents."}}]}]}</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/api-doctor/"><img src="/api-doctor/favicon.svg" alt="" width="30" height="30" /><span>HeFu API Doctor</span></a>
+      <nav class="header-nav" aria-label="Page navigation"><a href="/api-doctor/">Open the tool</a><a class="language-link" href="https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/" hreflang="zh-CN" lang="zh-CN">中文</a></nav>
+    </header>
+    <main>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/api-doctor/">API Doctor</a><span>→</span><span>Protocol conversion</span></nav>
+      <article>
+        <header class="article-header">
+          <span class="kicker">Protocol conversion · Production tested</span>
+          <h1>Chat, Responses and Anthropic Messages: one API, three protocols</h1>
+          <p class="lede">If your client speaks OpenAI Chat, OpenAI Responses or Anthropic Messages, you usually do not need to rewrite payloads just to switch model families. Here is what HeFu converts automatically on production, what it defaults for you, and where the limits are.</p>
+          <div class="article-meta">Verified on production 2026-12-25 · Vendor disclosure: published by HeFu API Doctor (HeFu platform maintainer tool) · 16 live model endpoint requests cost ~$0.0013 total</div>
+        </header>
+
+        <div class="quick-answer"><strong>Quick answer</strong><p>Verified in production on 2026-12-25: HeFu automatically converts among OpenAI Chat Completions, OpenAI Responses and Anthropic Messages for chat models — including function-tool schemas and streaming SSE formats — so you can point OpenAI-style or Anthropic-style clients at the same API key and model ID. Default handling also covers omitted max_tokens on /v1/messages, interchangeable x-api-key/Bearer auth and max_completion_tokens priority, while unsupported model capabilities and non-equivalent fields return clear 400 errors rather than failing silently.</p></div>
+
+
+      <section>
+        <h2>1. Base URL and auth: pick the protocol your client already speaks</h2>
+        <p>HeFu's direct API accepts all three wire protocols on the same account and the same API key. You configure the base URL for your client's SDK style, and the platform handles upstream protocol selection and conversion:</p>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:600px"><thead><tr><th>Client / SDK style</th><th>Base URL setting</th><th>Endpoint path called</th><th>Auth header</th></tr></thead><tbody>
+          <tr><td>OpenAI Chat clients (Cline, n8n, LangChain, OpenAI SDK)</td><td><code>https://hefu.hk/v1</code> (alias <code>https://api.hefu.hk/v1</code> also verified 200)</td><td><code>POST /v1/chat/completions</code></td><td><code>Authorization: Bearer &lt;Key&gt;</code></td></tr>
+          <tr><td>OpenAI Responses clients (Codex CLI with <code>wire_api = "responses"</code>)</td><td><code>https://hefu.hk/v1</code></td><td><code>POST /v1/responses</code></td><td><code>Authorization: Bearer &lt;Key&gt;</code></td></tr>
+          <tr><td>Anthropic clients (Claude Code, Anthropic SDK)</td><td><code>ANTHROPIC_BASE_URL=https://hefu.hk</code> (SDK appends <code>/v1/messages</code>)</td><td><code>POST /v1/messages</code></td><td><code>x-api-key: &lt;Key&gt;</code> or <code>Authorization: Bearer &lt;Key&gt;</code></td></tr>
+        </tbody></table></div>
+        <p>OAuth applications also have <code>/api/v1/ext/chat/completions</code>, <code>/api/v1/ext/responses</code> and <code>/api/v1/ext/messages</code> using user OAuth tokens (scope <code>ext_api</code> plus model pool permissions). Per official docs, those three ext endpoints also support cross-protocol conversion; OAuth app model pools and the model's declared <code>api_modes</code> still bound what API Doctor offers in its UI.</p>
+      </section>
+
+      <section>
+        <h2>2. Live cross-family conversion results (2026-12-25)</h2>
+        <p>We ran 16 live model-endpoint requests (plus one free model-list check) with a temporary, USD 0.20-capped API key on our own test account and deleted the key immediately afterwards. Total wallet cost was about <strong>$0.0013 USD</strong> — no long generations were run. Representative results:</p>
+        <div style="overflow-x:auto"><table class="error-table" style="min-width:640px"><thead><tr><th>Client protocol sent</th><th>Target model (family)</th><th>Feature tested</th><th>Observed production result</th></tr></thead><tbody>
+          <tr><td>OpenAI Chat</td><td><code>claude-haiku-4-5</code> (Anthropic)</td><td>Text, <code>tools</code>, SSE <code>stream=true</code></td><td>HTTP 200 <code>choices[].message.content</code> with <code>finish_reason=stop</code>; tool test returned <code>tool_calls</code> with <code>get_weather</code> and <code>finish_reason=tool_calls</code>; stream returned <code>chat.completion.chunk</code> and <code>[DONE]</code></td></tr>
+          <tr><td>Anthropic Messages</td><td><code>deepseek-v4.1-flash-1214</code> (DeepSeek)</td><td><code>messages</code> + <code>x-api-key</code></td><td>HTTP 200 <code>type=message</code>, <code>stop_reason=end_turn</code>, text content block</td></tr>
+          <tr><td>Anthropic Messages</td><td><code>glm-5.3-flash</code> (Zhipu GLM)</td><td>Text, <code>tools</code> (<code>input_schema</code>), SSE stream</td><td>HTTP 200; tool test returned <code>stop_reason=tool_use</code> and a <code>tool_use</code> block <code>name=get_weather</code> with <code>input={"city":"Paris"}</code>; stream emitted <code>message_start</code>, <code>content_block_start</code>, <code>content_block_delta</code>, <code>content_block_stop</code>, <code>message_delta</code>, <code>message_stop</code></td></tr>
+          <tr><td>OpenAI Responses</td><td><code>glm-5.3-flash</code> (Chat-capable model)</td><td><code>input</code> + <code>instructions</code>, <code>tools</code></td><td>HTTP 200 <code>object=response</code>, <code>status=completed</code>, non-empty <code>output_text</code>; tool test returned <code>output[]</code> item <code>type=function_call</code> with <code>name=get_weather</code> and <code>arguments={"city":"Tokyo"}</code></td></tr>
+        </tbody></table></div>
+        <p>This is why a Codex user pointed at HeFu can use a model whose native upstream is Chat Completions: Codex sends Responses format, and HeFu converts both the request and the response/tool calls.</p>
+      </section>
+
+      <section>
+        <h2>3. Default compatibility: fields you can omit or mix</h2>
+        <p>All items below were tested directly against production on 2026-12-25:</p>
+        <ul>
+          <li><strong><code>max_tokens</code> is optional on Anthropic Messages too:</strong> HeFu's public OpenAPI marks <code>AnthropicRequest</code> required fields as only <code>model</code> and <code>messages</code>. Omitting <code>max_tokens</code> on <code>/v1/messages</code> returned HTTP 200 with normal text output (official Anthropic APIs require <code>max_tokens</code>). Omitting it uses the model/admin default budget — always set it explicitly when you care about a strict cost cap.</li>
+          <li><strong>Two auth headers are interchangeable:</strong> on <code>/v1/messages</code> both <code>x-api-key</code> and <code>Authorization: Bearer</code> returned HTTP 200.</li>
+          <li><strong><code>anthropic-version</code> omission was tolerated:</strong> a request without <code>anthropic-version</code> returned HTTP 200 on <code>claude-haiku-4-5</code>. Official SDKs send <code>2023-06-01</code> by default and that works too.</li>
+          <li><strong><code>max_completion_tokens</code> priority is real:</strong> with <code>max_tokens: 5</code> and <code>max_completion_tokens: 512</code> together, the request produced 61 completion tokens and <code>finish_reason=stop</code> (a 5-token cap would have cut it off).</li>
+          <li><strong>Small Chat budgets get protected during conversion:</strong> <code>max_tokens: 4</code> on <code>gpt-5-mini</code> via <code>/v1/chat/completions</code> returned HTTP 200 with <code>finish_reason=stop</code> and visible text (74 completion tokens used, mostly reasoning), because Chat-to-Responses conversion raises budgets of 1–15 to a model-aware recommendation.</li>
+        </ul>
+        <div class="note"><strong>Documented vs. tested:</strong> Per official docs, <code>instructions</code>, <code>reasoning</code>, <code>tool_choice</code>, <code>text.format</code>/<code>verbosity</code> and <code>max_completion_tokens</code> are mapped in Responses/Chat conversion, and fields without an equivalent representation return an explicit 400 rather than being silently ignored. We verified the specific cases listed above; for other parameters, rely on the 400 error's <code>error.param</code> / message rather than assuming silent support.</div>
+      </section>
+
+      <section>
+        <h2>4. Boundaries: conversion does not bypass model contracts</h2>
+        <ul>
+          <li><strong>Native Responses still enforces its minimum 16-token budget:</strong> <code>POST /v1/responses</code> with <code>max_output_tokens: 8</code> returned HTTP 400 in 0.2s (validation error, no model call). The automatic budget uplift applies to Chat→Responses conversion, not to native Responses requests.</li>
+          <li><strong>Tool calling requires declared model capability:</strong> sending <code>tools</code> to <code>gpt-5-mini</code> returned HTTP 400 in 0.25s with message <em>"模型 gpt-5-mini 未声明支持所需能力：工具调用…"</em> (<code>type=invalid_request_error</code>). On HeFu's public catalog <code>/api/v1/public/models</code>, tool support is flagged in <code>features</code> as <code>function_call</code>; on the authenticated <code>GET /v1/models</code> response, the field is named <code>capabilities</code> and uses <code>function_calling</code>. Filtering the wrong string can hide valid tool models.</li>
+          <li><strong>Model-specific parameter rules still apply:</strong> thinking/reasoning parameters and sampling values are validated per model. The platform's documented rule is explicit 400 errors (with actionable parameter hints) rather than silently dropping unsupported fields.</li>
+          <li><strong>Modalities follow the protocol's contract:</strong> for Anthropic Messages, official docs commit to Anthropic-standard image/document blocks rather than audio/video blocks; use Chat/Responses content parts for audio or video understanding. Image/video generation models belong on their media endpoints, not text chat endpoints.</li>
+          <li><strong>Conversion is compatibility, not an SLA:</strong> upstream latency and availability still vary by model (for example, HeFu temporarily delisted a slow model after repeated latency checks on 2026-12-25). Verify streaming, tool loops and structured output in your target client.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. Minimal examples (key stays in your environment)</h2>
+        <p>Use your own API key from the <a class="inline-link" href="https://hefu.hk/dashboard/keys?utm_source=api-doctor&utm_medium=guide&utm_campaign=three-protocol-conversion">HeFu Console</a>. Live calls may incur model charges; start with a small budget and check prices on the <a class="inline-link" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=three-protocol-conversion">model catalog</a>.</p>
+        <p><strong>OpenAI Chat calling a Claude model:</strong></p>
+        <pre><code>curl "https://hefu.hk/v1/chat/completions" \
+  -H "Authorization: Bearer $HEFU_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"claude-haiku-4-5","messages":[{"role":"user","content":"Reply OK"}],"max_tokens":64}'</code></pre>
+        <p><strong>Anthropic Messages calling a non-Anthropic model (no <code>max_tokens</code> needed, though explicit budgets are recommended):</strong></p>
+        <pre><code>curl "https://hefu.hk/v1/messages" \
+  -H "x-api-key: $HEFU_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"glm-5.3-flash","messages":[{"role":"user","content":"Reply OK"}]}'</code></pre>
+        <div class="cta">
+          <div><h2>Check your client config first</h2><p>Run API Doctor's free preflight to verify endpoint, model ID and response contract before a billable request, then generate matching client settings.</p></div>
+          <div class="cta-actions"><a class="button primary" href="/api-doctor/">Run free preflight</a><a class="button secondary" href="https://hefu.hk/models?utm_source=api-doctor&utm_medium=guide&utm_campaign=three-protocol-conversion">Browse models</a><a class="button secondary" href="https://hefu.hk/docs">API docs</a></div>
+        </div>
+      </section>
+
+
+        <section class="faq">
+          <h2>Common questions</h2>
+          <details><summary>Do I need to rewrite my request body when switching between OpenAI and Anthropic clients?</summary><p>No, not for standard text and function-tool calls. Point an OpenAI-compatible client at https://hefu.hk/v1 or an Anthropic-compatible client (such as Claude Code with ANTHROPIC_BASE_URL=https://hefu.hk) at the same HeFu account and API key. The platform converts request bodies, auth headers, tool schemas and streaming SSE frames between Chat Completions, Responses and Anthropic Messages for chat models, as verified in production on 2026-12-25. Model-specific parameter rules and capability checks still apply.</p></details><details><summary>Can Claude Code or an Anthropic SDK call non-Claude models on HeFu?</summary><p>Yes, for chat models in scope. Verified examples: Anthropic /v1/messages requests with model deepseek-v4.1-flash-1214 and glm-5.3-flash returned HTTP 200 Anthropic-shaped messages (type=message), and glm-5.3-flash streamed back standard Anthropic SSE events from message_start to message_stop and returned a proper tool_use block. Use ANTHROPIC_BASE_URL=https://hefu.hk and your HeFu API key as ANTHROPIC_AUTH_TOKEN.</p></details><details><summary>Which fields are optional or default-filled on HeFu?</summary><p>Verified on 2026-12-25: max_tokens can be omitted on /v1/chat/completions and on /v1/messages (platform fills a default budget, whereas official Anthropic APIs require max_tokens); on /v1/messages either x-api-key or Authorization: Bearer works, and requests without an anthropic-version header also returned 200. max_completion_tokens is accepted and takes priority over max_tokens when both are supplied.</p></details><details><summary>Does a low output budget behave the same on Chat and native Responses?</summary><p>No — this is a key boundary. On Chat, an explicit small budget such as max_tokens=4 on gpt-5-mini returned HTTP 200 with visible text because Chat-to-Responses conversion raises 1-15 budgets to a model-aware budget. A native /v1/responses request with max_output_tokens below 16 (for example 8) still returns HTTP 400 validation error without calling a model.</p></details><details><summary>Why did my tools request return HTTP 400 instead of converting?</summary><p>Most often the target model has not declared tool-calling capability in HeFu's catalog. For example, gpt-5-mini lists features [streaming, reasoning, vision] (no function_call) and returned HTTP 400 within 0.25s explaining the model has not declared tool calling. Pick a model whose catalog features include function_call (or capabilities include function_calling on authenticated /v1/models) and keep only fields the endpoint documents.</p></details>
+        </section>
+
+        <section class="sources">
+          <h2>Sources and further reading</h2>
+          <ul>
+            <li><a href="https://hefu.hk/openapi.yaml" target="_blank" rel="noreferrer">HeFu public OpenAPI specification</a> (endpoint paths, auth schemes and required fields checked 2026-12-25)</li>
+            <li><a href="https://hefu.hk/docs">HeFu API documentation</a> and <a href="https://hefu.hk/api/v1/public/models" target="_blank" rel="noreferrer">public model catalog API</a> (model <code>features</code> capability flags)</li>
+            <li><a href="/api-doctor/guides/ai-api-gateway-pricing-comparison/">AI API gateway pricing compared</a> · <a href="/api-doctor/guides/codex-responses-404/">Codex custom provider 404 guide</a> · <a href="/api-doctor/guides/n8n-openai-compatible-404/">n8n 404 guide</a></li>
+          </ul>
+        </section>
+      </article>
+    </main>
+    <footer><span>© 2026 HeFu API Doctor · Open-source, privacy-first diagnostics</span><span><a href="https://github.com/hefu-hk/hefu-api-doctor">GitHub</a> · <a href="/api-doctor/">Client configuration generator</a></span></footer>
+  </body>
+</html>

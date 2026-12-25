@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 — 2026-12-25
+
+- Add bilingual static guide [Three-protocol conversion](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) (`/api-doctor/guides/three-protocol-conversion/` and Chinese counterpart) based on live 2026-12-25 production probes: cross-family conversion across Chat Completions, Responses and Anthropic Messages (text, function tools and SSE formats), default field compatibility (`max_tokens` optional on `/v1/messages`, interchangeable `x-api-key`/`Bearer` auth, `max_completion_tokens` priority, Chat small-budget protection vs native Responses minimum 16), and explicit capability and parameter boundaries.
+- Refresh the pricing comparison guide snapshot to 2026-12-25 catalog counts (130 total / 107 comparable at official list ratio 1.0) with updated trial-credit terms, official public invite and partner program facts and links to server-rendered model detail pages.
+- Make Playwright webServer ports configurable via `E2E_APP_PORT` and `E2E_MEASUREMENT_PORT` so local runs do not collide with other local servers.
+
 ## 0.4.3 — 2026-12-24
 
 - Add bilingual static comparison guide [AI API gateway pricing compared](https://hefu.hk/api-doctor/guides/ai-api-gateway-pricing-comparison/) (`/api-doctor/guides/ai-api-gateway-pricing-comparison/` and Chinese counterpart) with verified 2026-12-24 per-token catalog rates, gateway top-up fee comparison, trial-credit terms stated plainly, FAQ structured data, UTM-tagged links to live model catalog and cross-links to related guides.
