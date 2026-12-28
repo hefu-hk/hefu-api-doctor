@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-12-28
+
+- Expand no-request troubleshooting in existing tabs without adding pages: add `api` (HTTP API / cURL / SDK) and `claude-code` clients and a shared `incompatible` symptom (400, capability/tool errors, budget exhaustion, protocol parameter mismatch) alongside existing 401/404, rate/balance and client-only symptoms; allowlisted `?client=api|claude-code` and `symptom=incompatible` deep links.
+- Show protocol-specific output-budget suggestions under generated configs and include an explicit bounded `1024` default output budget in minimal Chat (`max_tokens`), Responses (`max_output_tokens`) and Messages examples.
+- Add failure-result guidance actions in the diagnostics tab: failed checks now offer a one-click jump to the matching troubleshooting checklist plus links to the relevant guide and, by status/protocol, the console keys page, live billing page (for 402 current payment options) or live model catalog (for 404).
+- Update existing static guides (no new pages; sitemap stays at 11 URLs): add missing minimal Responses curl example and direct 401/404/incompatible checklist links to the three-protocol guide; add troubleshooting links and budget parameter advice to the quick-start guide; refresh payment availability in the pricing comparison guide to official public terms (Stripe new top-up orders paused; use Antom Checkout or other currently available methods, existing balance unaffected).
+
 ## 0.6.0 — 2026-12-25
 
 - Add OpenCode client configuration generator (`opencode.json` using `@ai-sdk/openai-compatible`, explicit top-level `model` as `provider/model-id` to avoid fallback to OpenCode's built-in default model, and `{env:VAR}` key references without inline secrets) plus bilingual OpenCode troubleshooting checklists (`?client=opencode` preselection) and guide links.

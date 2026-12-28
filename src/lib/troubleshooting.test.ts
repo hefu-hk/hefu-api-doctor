@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isTroubleshootingClient, isTroubleshootingSymptom, troubleshootingAdvice } from "./troubleshooting";
 
-const clients = ["codex", "n8n", "opencode"] as const;
-const symptoms = ["not-found", "auth", "rate-limit", "client-only"] as const;
+const clients = ["api", "claude-code", "codex", "n8n", "opencode"] as const;
+const symptoms = ["not-found", "auth", "rate-limit", "client-only", "incompatible"] as const;
 
 describe("client troubleshooting", () => {
   it("provides bilingual checklists for every client and symptom", () => {
@@ -14,22 +14,33 @@ describe("client troubleshooting", () => {
           expect(result.summary.trim().length).toBeGreaterThan(0);
           expect(result.steps).toHaveLength(3);
           expect(result.steps.every((step) => step.trim().length > 0)).toBe(true);
-          expect(result.guidePath).toContain(`guides/${client === "codex" ? "codex-responses-404" : client === "n8n" ? "n8n-openai-compatible-404" : "three-protocol-conversion"}/`);
+          expect(result.guidePath).toContain("guides/");
         }
       }
     }
   });
 
-  it("keeps Codex guidance on Responses and n8n guidance on comparable requests", () => {
+  it("keeps client protocol and config targets consistent", () => {
     const codex = troubleshootingAdvice("codex", "not-found", "en");
     expect(codex.configProtocol).toBe("responses");
+    expect(codex.configTarget).toBe("codex");
     expect(codex.steps.join(" ")).toContain("wire_api");
-    expect(codex.summary).toContain("Responses API");
+    expect(codex.guidePath).toBe("guides/codex-responses-404/");
+
+    const claude = troubleshootingAdvice("claude-code", "not-found", "en");
+    expect(claude.configTarget).toBe("claude-code");
+    expect(claude.configProtocol).toBe("anthropic");
+    expect(claude.guidePath).toBe("guides/first-success-quickstart/");
+
+    const generic = troubleshootingAdvice("api", "incompatible", "en");
+    expect(generic.configTarget).toBe("curl");
+    expect(generic.guidePath).toBe("guides/three-protocol-conversion/");
+    expect(generic.steps.join(" ")).toContain("capability_not_supported");
 
     const n8n = troubleshootingAdvice("n8n", "client-only", "en");
     expect(n8n.configTarget).toBe("n8n");
     expect(n8n.steps.join(" ")).toContain("simple text chain");
-    expect(n8n.steps.join(" ")).toContain("one at a time");
+    expect(n8n.guidePath).toBe("guides/n8n-openai-compatible-404/");
   });
 
   it("provides OpenCode-specific first-failure guidance without changing model paths", () => {
@@ -37,16 +48,15 @@ describe("client troubleshooting", () => {
     expect(nf.configTarget).toBe("opencode");
     expect(nf.configProtocol).toBe("chat");
     expect(nf.steps.join(" ")).toContain("default model");
-    expect(nf.guidePath).toBe("guides/three-protocol-conversion/");
-    expect(troubleshootingAdvice("opencode", "client-only", "zh-CN").steps.join(" ")).toContain("opencode.json");
+    expect(nf.guidePath).toBe("guides/first-success-quickstart/");
   });
 
   it("uses localized guide paths and allowlisted URL values", () => {
-    expect(troubleshootingAdvice("n8n", "not-found", "zh-CN").guidePath).toBe("zh-cn/guides/n8n-openai-compatible-404/");
-    expect(isTroubleshootingClient("codex")).toBe(true);
-    expect(isTroubleshootingClient("opencode")).toBe(true);
+    expect(troubleshootingAdvice("claude-code", "auth", "zh-CN").guidePath).toBe("zh-cn/guides/first-success-quickstart/");
+    expect(troubleshootingAdvice("codex", "incompatible", "zh-CN").guidePath).toBe("zh-cn/guides/three-protocol-conversion/");
+    for (const c of clients) expect(isTroubleshootingClient(c)).toBe(true);
     expect(isTroubleshootingClient("other")).toBe(false);
-    expect(isTroubleshootingSymptom("not-found")).toBe(true);
+    expect(isTroubleshootingSymptom("incompatible")).toBe(true);
     expect(isTroubleshootingSymptom("other")).toBe(false);
   });
 });

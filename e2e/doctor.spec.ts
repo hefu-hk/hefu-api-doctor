@@ -224,6 +224,52 @@ test("troubleshoots OpenCode locally without network calls and jumps to preselec
   expect(externalCalls).toBe(0);
 });
 
+test("troubleshoots Claude Code and generic HTTP API incompatibility via deep links without requests", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => { if (request.url().includes("/v1/")) requests.push(request.url()); });
+  await page.goto("./?client=claude-code&symptom=incompatible");
+  await expect(page.getByRole("tab", { name: "Troubleshoot an error" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("combobox", { name: "Client", exact: true })).toHaveValue("claude-code");
+  await expect(page.getByRole("combobox", { name: "What are you seeing?" })).toHaveValue("incompatible");
+  await expect(page.locator(".advice-card h3")).toHaveText("Claude Code hits 400 or unsupported parameter errors");
+
+  await page.getByRole("combobox", { name: "Client", exact: true }).selectOption("api");
+  await expect(page.locator(".advice-card h3")).toContainText("incompatibility");
+  await page.getByRole("button", { name: "Generate client setup" }).click();
+  await expect(page.getByRole("combobox", { name: "Client", exact: true })).toHaveValue("curl");
+  await expect(page.locator(".param-note")).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
+test("failed live check links directly to matching incompatibility checklist and billing/catalog pages", async ({ page }) => {
+  await page.route("https://provider.example/v1/chat/completions", async (route) => {
+    await route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { message: "model lacks tool support", code: "capability_not_supported", param: "tools", type: "invalid_request_error" } }) });
+  });
+  await page.goto("./");
+  await selectCustom(page);
+  await page.getByLabel("Base URL").fill("https://provider.example/v1");
+  await page.getByLabel("API key", { exact: true }).fill("test-fail-key");
+  await page.getByLabel("Model", { exact: true }).fill("no-tools-model");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Run one live check" }).click();
+  await expect(page.locator(".result-status")).toHaveText("FAILED");
+  await expect(page.locator(".result-help-links a", { hasText: "Read relevant guide" })).toBeVisible();
+  await page.getByRole("button", { name: "Open matching checklist" }).click();
+  await expect(page.getByRole("tab", { name: "Troubleshoot an error" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("combobox", { name: "Client", exact: true })).toHaveValue("api");
+  await expect(page.getByRole("combobox", { name: "What are you seeing?" })).toHaveValue("incompatible");
+
+  await page.route("https://provider.example/v1/chat/completions", async (route) => {
+    await route.fulfill({ status: 402, contentType: "application/json", body: JSON.stringify({ error: { message: "insufficient balance", type: "insufficient_quota" } }) });
+  });
+  await page.getByRole("tab", { name: "API diagnostics" }).click();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Run one live check" }).click();
+  await expect(page.locator(".result-status")).toHaveText("FAILED");
+  const billingHref = await page.locator('.result-help-links a[href*="dashboard/billing"]').getAttribute("href");
+  expect(billingHref).toContain("/dashboard/billing");
+});
+
 test("custom endpoint check sends one request and exports a credential-free report", async ({ page }) => {
   let calls = 0;
   await page.route("https://provider.example/v1/chat/completions", async (route) => {

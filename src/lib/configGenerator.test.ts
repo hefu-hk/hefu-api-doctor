@@ -74,6 +74,15 @@ describe("client configuration", () => {
     expect(value).toContain("Base URL: https://example.com/v1");
   });
 
+  it("includes explicit default budget suggestions for all three protocols", () => {
+    const chatCurl = generateClientConfig({ target: "curl", protocol: "chat", model: "m", connection: "hefu" });
+    expect(chatCurl).toContain('"max_tokens":1024');
+    const respPy = generateClientConfig({ target: "python", protocol: "responses", model: "m", connection: "hefu" });
+    expect(respPy).toContain('max_output_tokens=1024');
+    const nodeChat = generateClientConfig({ target: "nodejs", protocol: "chat", model: "m", connection: "hefu" });
+    expect(nodeChat).toContain('max_tokens: 1024');
+  });
+
   it("generates protocol-specific curl requests", () => {
     const value = generateClientConfig({ target: "curl", protocol: "anthropic", model: "model-d", connection: "hefu" });
     expect(value).toContain("/messages");

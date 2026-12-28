@@ -384,6 +384,36 @@ export default function App() {
     setTab("configure");
   };
 
+  const configParamNote = effectiveConfigProtocol === "chat" ? t("paramNoteChat") : effectiveConfigProtocol === "responses" ? t("paramNoteResponses") : t("paramNoteAnthropic");
+
+  const failureGuidanceLinks = () => {
+    if (!result || result.status !== "failed") return null;
+    const targetClient: TroubleshootingClient = result.protocol === "anthropic" ? "claude-code" : result.protocol === "responses" ? "codex" : "api";
+    const symptom: TroubleshootingSymptom =
+      result.http_status === 401 || result.http_status === 403 ? "auth"
+      : result.http_status === 404 ? "not-found"
+      : result.http_status === 429 ? "rate-limit"
+      : result.http_status === 400 || result.http_status === 422 || result.error_code === "invalid_response" || result.error_code === "output_budget" ? "incompatible"
+      : "client-only";
+    const openChecklist = () => {
+      setTroubleClient(targetClient);
+      setTroubleSymptom(symptom);
+      setNotice("");
+      setTab("troubleshoot");
+    };
+    const guideSlug = symptom === "not-found" && result.protocol === "responses" ? "codex-responses-404" : symptom === "incompatible" ? "three-protocol-conversion" : "first-success-quickstart";
+    const guideHref = `${import.meta.env.BASE_URL}${language === "zh-CN" ? "zh-cn/" : ""}guides/${guideSlug}/`;
+    return (
+      <div className="button-row result-help-links">
+        <button className="button secondary" type="button" onClick={openChecklist}>{t("openMatchingChecklist")}</button>
+        <a className="button secondary" href={guideHref}>{t("openStaticGuide")}</a>
+        {(result.http_status === 401 || result.http_status === 403) && result.connection === "hefu" && <a className="button secondary" href={hefuLink("/dashboard/keys")} target="_blank" rel="noreferrer">{t("openKeysConsole")}</a>}
+        {result.http_status === 402 && <a className="button secondary" href={hefuLink("/dashboard/billing")} target="_blank" rel="noreferrer">{t("openBillingPage")}</a>}
+        {result.http_status === 404 && <a className="button secondary" href={hefuLink("/models")} target="_blank" rel="noreferrer">{t("browseLiveModels")}</a>}
+      </div>
+    );
+  };
+
   const configureFromAdvice = () => {
     setClient(advice.configTarget);
     setConfigProtocol(advice.configProtocol);
@@ -526,6 +556,7 @@ export default function App() {
                     <button className="button secondary" onClick={downloadReport}>{t("downloadReport")}</button>
                     <button className="button secondary" onClick={() => copyText(createSafeReport(result), "report")}>{copied === "report" ? t("copied") : t("copyResult")}</button>
                   </div>
+                  {failureGuidanceLinks()}
                   <p className="muted small">{t("safeReportHint")}</p>
                 </>
               )}
@@ -535,8 +566,8 @@ export default function App() {
           <section className="panel troubleshoot-panel" id="troubleshoot-panel" role="tabpanel" aria-labelledby="troubleshoot-tab">
             <div className="config-intro"><h2>{t("troubleshootTitle")}</h2><p className="muted">{t("troubleshootDescription")}</p></div>
             <div className="troubleshoot-controls">
-              <label>{t("troubleClient")}<select value={troubleClient} onChange={(event) => setTroubleClient(event.target.value as TroubleshootingClient)}><option value="codex">Codex CLI</option><option value="opencode">OpenCode</option><option value="n8n">n8n</option></select></label>
-              <label>{t("troubleSymptom")}<select value={troubleSymptom} onChange={(event) => setTroubleSymptom(event.target.value as TroubleshootingSymptom)}><option value="not-found">{t("symptomNotFound")}</option><option value="auth">{t("symptomAuth")}</option><option value="rate-limit">{t("symptomRateLimit")}</option><option value="client-only">{t("symptomClientOnly")}</option></select></label>
+              <label>{t("troubleClient")}<select value={troubleClient} onChange={(event) => setTroubleClient(event.target.value as TroubleshootingClient)}><option value="api">{t("troubleClientApi")}</option><option value="claude-code">Claude Code</option><option value="codex">Codex CLI</option><option value="opencode">OpenCode</option><option value="n8n">n8n</option></select></label>
+              <label>{t("troubleSymptom")}<select value={troubleSymptom} onChange={(event) => setTroubleSymptom(event.target.value as TroubleshootingSymptom)}><option value="not-found">{t("symptomNotFound")}</option><option value="auth">{t("symptomAuth")}</option><option value="rate-limit">{t("symptomRateLimit")}</option><option value="client-only">{t("symptomClientOnly")}</option><option value="incompatible">{t("symptomIncompatible")}</option></select></label>
             </div>
             <article className="advice-card" aria-live="polite">
               <span className="eyebrow">{t("troubleNoRequest")}</span>
@@ -564,6 +595,7 @@ export default function App() {
               <div className="code-panel">
                 <div className="code-heading"><span>{t("generatedCode")}</span><button className="button secondary small-button" onClick={() => copyText(generatedConfig, "config")}>{copied === "config" ? t("copied") : t("copyConfig")}</button></div>
                 <pre tabIndex={0}><code>{generatedConfig}</code></pre>
+                <p className="muted small param-note">{configParamNote}</p>
               </div>
             </div>
             {client === "codex" && <p className="muted small">{t("codexProtocolNote")}</p>}

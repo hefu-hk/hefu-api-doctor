@@ -21,7 +21,7 @@ Built for developers and teams who run more than one model or provider: agent an
 - Supports Chat Completions, Responses and Anthropic Messages checks for custom OpenAI-compatible endpoints, including keyless localhost servers such as Ollama.
 - Limits HeFu protocol choices to the capabilities advertised by the authorized model metadata.
 - Generates configuration for Codex CLI, OpenCode, n8n, Claude Code, Cline, cURL, Python and Node.js.
-- Provides no-request Codex and n8n troubleshooting checklists for 404, authentication, rate-limit and client-only failures.
+- Provides no-request troubleshooting checklists for generic HTTP APIs, Claude Code, Codex CLI, OpenCode and n8n covering 401/404, rate-limit/balance, client-only and protocol/parameter incompatibility symptoms.
 - Carries a verified model and protocol into the configuration generator without copying OAuth tokens or custom API keys.
 - Exports a safe JSON report without credentials, endpoint URLs, prompts, model output or raw provider error messages.
 
@@ -31,8 +31,8 @@ The software is open source. Model API usage is not necessarily free: every live
 
 ### Troubleshoot a client without a request
 
-1. Open **Troubleshoot an error** and select Codex CLI, OpenCode or n8n.
-2. Choose the observed symptom to get a focused checklist. No endpoint, model ID, credential or network request is required.
+1. Open **Troubleshoot an error** and select HTTP API/cURL/SDK, Claude Code, Codex CLI, OpenCode or n8n.
+2. Choose the symptom (404, 401/403, rate/balance, client-only or 400/incompatibility) to get a focused checklist. Failed checks also link directly to the matching checklist, guide and relevant console/catalog page. No endpoint, credential or network request is required for checklists.
 3. Open the full bilingual guide or generate the matching client setup:
 
    - [Codex custom provider 404: Responses API checklist](https://hefu.hk/api-doctor/guides/codex-responses-404/) · [中文](https://hefu.hk/api-doctor/zh-cn/guides/codex-responses-404/)

@@ -70,9 +70,9 @@ export function generateClientConfig(input: ConfigInput): string {
   }
   const path = input.protocol === "chat" ? "chat/completions" : input.protocol === "responses" ? "responses" : "messages";
   const body = input.protocol === "chat"
-    ? { model, messages: [{ role: "user", content: "Hello" }] }
+    ? { model, messages: [{ role: "user", content: "Hello" }], max_tokens: 1024 }
     : input.protocol === "responses"
-      ? { model, input: "Hello" }
+      ? { model, input: "Hello", max_output_tokens: 1024 }
       : { model, max_tokens: 1024, messages: [{ role: "user", content: "Hello" }] };
   if (input.target === "curl") {
     return `export ${key}="your-api-key"\n\ncurl "${base}/${path}" \\\n  -H "Authorization: Bearer ${bearer}" \\\n  -H "Content-Type: application/json"${input.protocol === "anthropic" ? ' \\\n  -H "anthropic-version: 2023-06-01"' : ""} \\\n  -d '${JSON.stringify(body)}'`;
@@ -82,13 +82,13 @@ export function generateClientConfig(input: ConfigInput): string {
       return `import os\nfrom anthropic import Anthropic\n\nclient = Anthropic(api_key=os.environ["${key}"], base_url="${root}")\nresponse = client.messages.create(model="${model}", max_tokens=1024, messages=[{"role": "user", "content": "Hello"}])\nprint(response.content)`;
     }
     const method = input.protocol === "responses" ? "responses" : "chat.completions";
-    const args = input.protocol === "responses" ? 'input="Hello"' : 'messages=[{"role": "user", "content": "Hello"}]';
+    const args = input.protocol === "responses" ? 'input="Hello", max_output_tokens=1024' : 'messages=[{"role": "user", "content": "Hello"}], max_tokens=1024';
     return `import os\nfrom openai import OpenAI\n\nclient = OpenAI(api_key=os.environ["${key}"], base_url="${base}")\nresponse = client.${method}.create(model="${model}", ${args})\nprint(response)`;
   }
   if (input.protocol === "anthropic") {
     return `import Anthropic from "@anthropic-ai/sdk";\n\nconst client = new Anthropic({ apiKey: process.env.${key}, baseURL: "${root}" });\nconst response = await client.messages.create({ model: "${model}", max_tokens: 1024, messages: [{ role: "user", content: "Hello" }] });\nconsole.log(response.content);`;
   }
   const method = input.protocol === "responses" ? "responses" : "chat.completions";
-  const args = input.protocol === "responses" ? 'input: "Hello"' : 'messages: [{ role: "user", content: "Hello" }]';
+  const args = input.protocol === "responses" ? 'input: "Hello", max_output_tokens: 1024' : 'messages: [{ role: "user", content: "Hello" }], max_tokens: 1024';
   return `import OpenAI from "openai";\n\nconst client = new OpenAI({ apiKey: process.env.${key}, baseURL: "${base}" });\nconst response = await client.${method}.create({ model: "${model}", ${args} });\nconsole.log(response);`;
 }
