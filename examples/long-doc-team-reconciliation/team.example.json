@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "synthetic": true,
+    "notice": "All member names, project IDs, emails (@example.com), key strings and invoice placeholders in this file are fictional. Never put real API keys or real customer data in this file.",
+    "snapshot_date": "2026-12-29",
+    "model_source": "https://hefu.hk/api/v1/public/models (verified 2026-12-29, 129 models listed; prices and context windows move — check live catalog before production)",
+    "base_url_source": "https://hefu.hk/openapi.yaml and https://hefu.hk/docs (OpenAI base URL https://api.hefu.hk/v1, compatible alias https://hefu.hk/v1; Anthropic SDK base URL without trailing /v1)"
+  },
+  "team": {
+    "team_label": "Synthetic Long-Document Processing Team",
+    "main_company_name": "Example Publishing & Research Studio (fictional)",
+    "domain": "example.com",
+    "currency": "USD",
+    "main_wallet_note": "Subaccounts share the main wallet. Spending limits are consumption caps, not independent wallet balances. New subaccounts without an explicit limit default to zero limit (OpenAPI PlatformSubaccountRequest).",
+    "openai_base_url": "https://api.hefu.hk/v1",
+    "anthropic_base_url_root": "https://api.hefu.hk"
+  },
+  "default_timeout_seconds": 120,
+  "members": [
+    {
+      "external_id": "demo-member-alice-001",
+      "member_label": "Alice (fictional)",
+      "email": "alice@example.com",
+      "project_id": "project-legal-contract-review",
+      "project_label": "Contract review digest (synthetic)",
+      "protocol": "chat",
+      "model": "MiniMax-M2.5",
+      "context_window_verified": 200000,
+      "output_budget": 512,
+      "spending_limit_usd": "20.000000",
+      "key_monthly_cost_limit_usd": "20.000000",
+      "api_key_env": "DOC_TEAM_ALICE_API_KEY",
+      "mock_key": "MOCK-ALICE-EXAMPLE-NOT-A-REAL-KEY",
+      "price_snapshot_usd_per_1m": { "input": 0.313409, "output": 1.253737 },
+      "model_note": "Verified 2026-12-29 in public catalog; features ['streaming','function_call'], non-reasoning."
+    },
+    {
+      "external_id": "demo-member-bob-001",
+      "member_label": "Bob (fictional)",
+      "email": "bob@example.com",
+      "project_id": "project-support-ticket-digest",
+      "project_label": "Ticket digest roll-up (synthetic)",
+      "protocol": "responses",
+      "model": "glm-5.3-flash",
+      "context_window_verified": 1000000,
+      "output_budget": 4096,
+      "spending_limit_usd": "15.000000",
+      "key_monthly_cost_limit_usd": "15.000000",
+      "api_key_env": "DOC_TEAM_BOB_API_KEY",
+      "mock_key": "MOCK-BOB-EXAMPLE-NOT-A-REAL-KEY",
+      "price_snapshot_usd_per_1m": { "input": 0.119553, "output": 0.418435 },
+      "model_note": "Verified 2026-12-29 in public catalog; features include 'reasoning', so output budget shares space with reasoning tokens (Responses max_output_tokens >= 16)."
+    },
+    {
+      "external_id": "demo-member-carol-001",
+      "member_label": "Carol (fictional)",
+      "email": "carol@example.com",
+      "project_id": "project-research-literature-notes",
+      "project_label": "Literature summary notes (synthetic)",
+      "protocol": "anthropic",
+      "model": "claude-haiku-4-5",
+      "context_window_verified": 200000,
+      "output_budget": 2048,
+      "spending_limit_usd": "30.000000",
+      "key_monthly_cost_limit_usd": "30.000000",
+      "api_key_env": "DOC_TEAM_CAROL_API_KEY",
+      "mock_key": "MOCK-CAROL-EXAMPLE-NOT-A-REAL-KEY",
+      "price_snapshot_usd_per_1m": { "input": 1.0, "output": 5.0 },
+      "model_note": "Verified 2026-12-29 in public catalog; Anthropic Messages requires explicit max_tokens in standard Anthropic SDKs (HeFu can default omitted budgets on /v1/messages)."
+    }
+  ],
+  "document": {
+    "label": "Fictional compliance handbook excerpt (generated locally, no real customer text)",
+    "paragraphs_per_call": 60,
+    "prompt_instruction": "Summarize the following synthetic policy excerpt in 5 bullet points with action items:"
+  },
+  "invoice_reconciliation_template": {
+    "note": "This is a NULL-field checklist to fill from official records after review — it is NOT an invoice sample and must never be presented as one.",
+    "business_name": null,
+    "tax_id": null,
+    "eligible_topup_order_ids": [],
+    "topup_order_amount_sum": null,
+    "currency": "USD",
+    "application_status": "TO_FILL_FROM_CONSOLE_DASHBOARD_INVOICES",
+    "official_invoice_number": null,
+    "official_pdf_sha256": null,
+    "official_pdf_downloaded_from": "TO_FILL_OFFICIAL_DOWNLOAD_RECORD",
+    "console_path": "/dashboard/invoices"
+  }
+}

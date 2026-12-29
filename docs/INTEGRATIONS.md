@@ -156,6 +156,10 @@ These clients accept a custom OpenAI-compatible provider. Point each field at th
 
 The mapping lists where each setting lives; it does not claim that every feature of every client has been tested against every model. Streaming, tool calling, structured output and multimodal behavior vary by model — verify them in the client itself.
 
+## Team API keys, quotas and shared-wallet reconciliation (synthetic example)
+
+For a runnable team scenario with 3 fictional members/projects on `example.com`, independent keys and spending limits sharing a main wallet, per-protocol document-call configuration, `X-Request-ID` ↔ `PlatformBilledRequest` reconciliation fields and 401/402/429 handling, see [`examples/long-doc-team-reconciliation/`](../examples/long-doc-team-reconciliation/) (`run_synthetic.py` runs offline against an in-process local Mock by default). It also documents the distinction between Console self-service (`/dashboard/subaccounts`, `/dashboard/usage`, `/dashboard/invoices`), review-gated Platform APIs (`/platform/*` management tokens) and OAuth `ext/usage/*` scopes. Reference facts: [HeFu team procurement section](https://hefu.hk/pricing?lang=en#team-procurement) and [API docs](https://hefu.hk/docs?lang=en).
+
 ## Before you integrate
 
 1. Run API Doctor's free preflight against the endpoint to catch base-URL, protocol and model-ID mistakes. It sends no generation request.

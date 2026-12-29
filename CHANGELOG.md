@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — 2026-12-29
+
+- Add runnable offline synthetic example [`examples/long-doc-team-reconciliation/`](examples/long-doc-team-reconciliation/) for a fictional 3-member long-document processing team on `example.com`: independent keys and spending limits sharing a main wallet, minimal calls over Chat Completions, Responses and Anthropic Messages, `X-Request-ID` ↔ `PlatformBilledRequest` reconciliation fields, a non-forged `null`-field commercial-invoice checklist, and 401/402/429 troubleshooting. Standard-library Python local Mock by default (zero model spend); live calls require explicit opt-in flags and are excluded from tests/CI; linked from README, `INTEGRATIONS.md` and `index.md` and covered by offline unit tests in CI.
+
 ## 0.7.0 — 2026-12-28
 
 - Expand no-request troubleshooting in existing tabs without adding pages: add `api` (HTTP API / cURL / SDK) and `claude-code` clients and a shared `incompatible` symptom (400, capability/tool errors, budget exhaustion, protocol parameter mismatch) alongside existing 401/404, rate/balance and client-only symptoms; allowlisted `?client=api|claude-code` and `symptom=incompatible` deep links.

@@ -54,7 +54,8 @@ Protocol-level production tests on the HeFu platform (2026-12-20): model discove
 - [Three-protocol conversion guide (tested Dec 25)](https://hefu.hk/api-doctor/guides/three-protocol-conversion/) · [三协议互转指南](https://hefu.hk/api-doctor/zh-cn/guides/three-protocol-conversion/)
 - [First successful call quick start: Claude Code, Codex, OpenCode](https://hefu.hk/api-doctor/guides/first-success-quickstart/) · [首次成功快速开始](https://hefu.hk/api-doctor/zh-cn/guides/first-success-quickstart/)
 - [Client integration examples](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/INTEGRATIONS.md)
+- [Synthetic long-document team reconciliation example](https://github.com/hefu-hk/hefu-api-doctor/tree/main/examples/long-doc-team-reconciliation) (local Mock offline by default; fictional `example.com` data)
 - [Validation record](https://github.com/hefu-hk/hefu-api-doctor/blob/main/docs/VALIDATION.md)
 - [Apache-2.0 license](https://github.com/hefu-hk/hefu-api-doctor/blob/main/LICENSE)
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-29.
